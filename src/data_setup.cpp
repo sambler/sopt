@@ -75,6 +75,38 @@ bool DBConnSetup::setup_data_structure()
             cerr << "Failed creating functions!" << endl;
             return setup;
         }
+        if (!create_table_stocks()) {
+            cerr << "Failed creating stocks table!" << endl;
+            return setup;
+        }
+        if (!create_table_stock_price_history()) {
+            cerr << "Failed creating stock price history table!" << endl;
+            return setup;
+        }
+        if (!create_table_stock_dividend_history()) {
+            cerr << "Failed creating stock dividend history table!" << endl;
+            return setup;
+        }
+        if (!create_table_stock_activity()) {
+            cerr << "Failed creating stock activity table!" << endl;
+            return setup;
+        }
+        if (!create_table_calls()) {
+            cerr << "Failed creating calls table!" << endl;
+            return setup;
+        }
+        if (!create_table_calls_archive()) {
+            cerr << "Failed creating calls archive table!" << endl;
+            return setup;
+        }
+        if (!create_table_puts()) {
+            cerr << "Failed creating puts table!" << endl;
+            return setup;
+        }
+        if (!create_table_puts_archive()) {
+            cerr << "Failed creating puts archive table!" << endl;
+            return setup;
+        }
         create_default_data();
         query(ddl_set_dbvers, pqxx::params{DBVERS});
         commit();
@@ -88,35 +120,35 @@ bool DBConnSetup::setup_data_structure()
         if (dbv != DBVERS) {
             if (dbv == 1) {
                 // update to v2
-                cout << "Updating DB to v2" << endl;
-                start_transaction();
-                try {
-                    //query(ddl_change_xxx);
-                    query(ddl_set_dbvers, {2,});
-                    commit();
-                    setup = true;
-                }catch(pqxx::failure& e) {
-                    // query shows error
-                    // we just want to get to return no success
-                }
+//                cout << "Updating DB to v2" << endl;
+//                start_transaction();
+//                try {
+//                    //query(ddl_change_xxx);
+//                    query(ddl_set_dbvers, {2,});
+//                    commit();
+//                    setup = true;
+//                }catch(pqxx::failure& e) {
+//                    // query shows error
+//                    // we just want to get to return no success
+//                }
             }
-            dbv = get_db_version();
-            if (dbv == 2) {
-                // update to v3
-                cout << "Updating DB to v3" << endl;
-                start_transaction();
-                try {
-                    query(ddl_set_dbvers, {3,});
-                    commit();
-                    setup = true;
-                }catch(pqxx::failure& e) {
-                    // query shows error
-                    // we just want to get to return no success
-                    setup = false;
-                }
-            }
+//            dbv = get_db_version();
+//            if (dbv == 2) {
+//                // update to v3
+//                cout << "Updating DB to v3" << endl;
+//                start_transaction();
+//                try {
+//                    query(ddl_set_dbvers, {3,});
+//                    commit();
+//                    setup = true;
+//                }catch(pqxx::failure& e) {
+//                    // query shows error
+//                    // we just want to get to return no success
+//                    setup = false;
+//                }
+//            }
         }
-        // check default stats exist
+        // check default stocks exist
         create_default_data();
 #if DEBUGGING
         cout << "DB appears setup" << endl;
@@ -135,7 +167,16 @@ bool DBConnSetup::cleanout_test_structure()
         cout << "Clearing DB stucture..." << endl;
 
         start_transaction();
-        query("drop table data");
+        query("drop table calls_archive");
+        query("drop table calls");
+        query("drop table puts_archive");
+        query("drop table puts");
+        query("drop table stock_activity");
+        query("drop table stock_price_history");
+        query("drop table stock_dividend_history");
+        query("drop table stocks");
+        query("drop type market");
+        query("drop table config");
         commit();
         success = true;
     }catch(pqxx::failure& e) {
@@ -223,7 +264,135 @@ bool DBConnSetup::create_functions()
 {
     bool success = false;
     try {
-        // query(ddl_func_xxx);
+        // also include type definitions
+        query(ddl_type_market);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
+bool DBConnSetup::create_table_stocks()
+{
+    bool success = false;
+    try {
+        query(ddl_table_stocks);
+        query(ddl_pk_stocks);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
+bool DBConnSetup::create_table_stock_price_history()
+{
+    bool success = false;
+    try {
+        query(ddl_table_stock_price_history);
+        query(ddl_pk_stock_price_history);
+        query(ddl_fk_stock_price_history);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
+bool DBConnSetup::create_table_stock_dividend_history()
+{
+    bool success = false;
+    try {
+        query(ddl_table_stock_dividend_history);
+        query(ddl_pk_stock_dividend_history);
+        query(ddl_fk_stock_dividend_history);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
+bool DBConnSetup::create_table_stock_activity()
+{
+    bool success = false;
+    try {
+        query(ddl_table_stock_activity);
+        query(ddl_pk_stock_activity);
+        query(ddl_fk_stock_activity);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
+bool DBConnSetup::create_table_calls()
+{
+    bool success = false;
+    try {
+        query(ddl_table_calls);
+        query(ddl_pk_calls);
+        query(ddl_fk_calls);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
+bool DBConnSetup::create_table_calls_archive()
+{
+    bool success = false;
+    try {
+        query(ddl_table_calls_archive);
+        query(ddl_pk_calls_archive);
+        query(ddl_fk_calls_archive);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
+bool DBConnSetup::create_table_puts()
+{
+    bool success = false;
+    try {
+        query(ddl_table_puts);
+        query(ddl_pk_puts);
+        query(ddl_fk_puts);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
+bool DBConnSetup::create_table_puts_archive()
+{
+    bool success = false;
+    try {
+        query(ddl_table_puts_archive);
+        query(ddl_pk_puts_archive);
+        query(ddl_fk_puts_archive);
         success = true;
     } catch(pqxx::failure& e) {
         // query shows error
@@ -235,29 +404,23 @@ bool DBConnSetup::create_functions()
 
 bool DBConnSetup::create_default_data()
 {
-    // enter an org and some default stat definitions
+    // enter some default data
     bool success = false;
     try {
         start_transaction();
-//        pqxx::result res = query(data_check_org);
-//        if(res[0][0].as<int>() < 1) {
-//            query(data_default_org);
-//        }
-//        res = query(data_check_active_members);
-//        if(res[0][0].as<int>() < 1) {
-//            query(data_stat_active_members);
-//        }
-        //res = query("update statistics set groupid=id where groupid is null");
+        query(default_stocks);
         commit();
         success = true;
     } catch(pqxx::failure& e) {
 #if DEBUGGING
-        cerr << "ERROR: adding default stats: " << e.what() << endl;
+        cerr << "ERROR: adding default data: " << e.what() << endl;
 #endif // DEBUGGING
         // query shows error
         success = false;
     }
     return success;
 }
+
+
 
 } // data name space

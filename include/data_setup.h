@@ -65,6 +65,14 @@ private:
     bool check_db_exists();
     bool create_table_config();
     bool create_functions();
+    bool create_table_stocks();
+    bool create_table_stock_price_history();
+    bool create_table_stock_dividend_history();
+    bool create_table_stock_activity();
+    bool create_table_calls();
+    bool create_table_calls_archive();
+    bool create_table_puts();
+    bool create_table_puts_archive();
     bool create_default_data();
 
 };
@@ -82,6 +90,131 @@ const string ddl_table_config("create table config(key text not null, value text
 const string ddl_start_vers("insert into config(key,value) values('dbvers', '0')");
 const string ddl_set_dbvers("update config set value = $1 where key = 'dbvers' ");
 
+const string ddl_type_market("create type market as "
+                            "enum ('Nasdaq', "
+                            "'New York Stock Exchange',"
+                            "'London Stock Exchange',"
+                            "'Australian Securities Exchange',"
+                            "'Shanghai Stock Exchange',"
+                            "'Tokyo Stock Exchange',"
+                            "'Euronext',"
+                            "'Hong Kong Stock Exchange',"
+                            "'Bombay Stock Exchange',"
+                            "'National Stock Exchange',"
+                            "'Shenzhen Stock Exchange',"
+                            "'Toronto Stock Exchange',"
+                            "'Saudi Exchange',"
+                            "'Taiwan Stock Exchange',"
+                            "'German Stock Exchange',"
+                            "'Tehran Stock Exchange',"
+                            "'SIX Swiss Exchange',"
+                            "'Korea Exchange')" );
+
+const string ddl_table_stocks("create table stocks(id serial, "
+                              "ticker varchar(6) not null, "
+                              "name text, "
+                              "market market )");
+const string ddl_pk_stocks( "alter table stocks "
+                            "add constraint stocks_pk primary key(ticker)");
+
+const string ddl_table_stock_activity("create table stock_activity(id serial, "
+                                      "ticker varchar(6) not null, "
+                                      "happened timestamptz default now(), "
+                                      "qty integer, "
+                                      "price numeric(12,5) ) ");
+const string ddl_pk_stock_activity("alter table stock_activity "
+                                   "add constraint stock_hist_pk primary key(id)");
+const string ddl_fk_stock_activity("alter table stock_activity "
+                                  "add constraint stock_has_history foreign key(ticker) "
+                                  "references stocks(ticker) on update cascade on delete restrict");
+
+const string ddl_table_stock_price_history("create table stock_price_history ( "
+                                           "id serial not null, "
+                                           "ticker varchar(6) not null, "
+                                           "happened timestamptz, "
+                                           "price numeric(12,5) )");
+const string ddl_pk_stock_price_history("alter table stock_price_history "
+                                        "add constraint stock_price_hist_pk primary key(id)");
+const string ddl_fk_stock_price_history("alter table stock_price_history "
+                                        "add constraint stock_price_has_history foreign key(ticker) "
+                                        "references stocks(ticker) on update cascade on delete restrict");
+
+const string ddl_table_stock_dividend_history("create table stock_dividend_history ( "
+                                              "id serial not null, "
+                                              "ticker varchar(6) not null, "
+                                              "happened timestamptz, "
+                                              "amt numeric(12,5) )");
+const string ddl_pk_stock_dividend_history("alter table stock_dividend_history "
+                                           "add constraint stock_div_hist_pk primary key(id)");
+const string ddl_fk_stock_dividend_history("alter table stock_dividend_history "
+                                           "add constraint stock_div_has_history foreign key(ticker) "
+                                           "references stocks(ticker) on update cascade on delete restrict");
+
+const string ddl_table_calls("create table calls ( "
+                             "id serial not null, "
+                             "ticker varchar(6) not null, "
+                             "happened timestamptz, "
+                             "expiry timestamptz, "
+                             "qty integer, "
+                             "price numeric(12,5) )");
+const string ddl_pk_calls("alter table calls "
+                          "add constraint calls_pk primary key(id)");
+const string ddl_fk_calls("alter table calls "
+                          "add constraint calls_have_history foreign key(ticker) "
+                          "references stocks(ticker) on update cascade on delete restrict");
+
+const string ddl_table_calls_archive("create table calls_archive ( "
+                                     "id serial not null, "
+                                     "ticker varchar(6) not null, "
+                                     "happened timestamptz, "
+                                     "expiry timestamptz, "
+                                     "qty integer, "
+                                     "price numeric(12,5) )");
+const string ddl_pk_calls_archive("alter table calls_archive "
+                                  "add constraint calls_archive_pk primary key(id)");
+const string ddl_fk_calls_archive("alter table calls_archive "
+                                  "add constraint calls_arch_has_history foreign key(ticker) "
+                                  "references stocks(ticker) on update cascade on delete restrict");
+
+const string ddl_table_puts("create table puts ( "
+                            "id serial not null, "
+                            "ticker varchar(6) not null, "
+                            "happened timestamptz, "
+                            "expiry timestamptz, "
+                            "qty integer, "
+                            "price numeric(12,5) )");
+const string ddl_pk_puts("alter table puts "
+                         "add constraint puts_pk primary key(id)");
+const string ddl_fk_puts("alter table puts "
+                         "add constraint puts_have_history foreign key(ticker) "
+                         "references stocks(ticker) on update cascade on delete restrict");
+
+const string ddl_table_puts_archive("create table puts_archive ( "
+                                    "id serial not null, "
+                                    "ticker varchar(6) not null, "
+                                    "happened timestamptz, "
+                                    "expiry timestamptz, "
+                                    "qty integer, "
+                                    "price numeric(12,5) )");
+const string ddl_pk_puts_archive("alter table puts_archive "
+                                 "add constraint puts_archive_pk primary key(id)");
+const string ddl_fk_puts_archive("alter table puts_archive "
+                                 "add constraint puts_arch_has_history foreign key(ticker) "
+                                 "references stocks(ticker) on update cascade on delete restrict");
+
+const string default_stocks("insert into stocks(ticker, name, market) values "
+                            "('AAPL', 'Apple Inc', 'Nasdaq'),"
+                            "('GOOG', 'Alphabet Inc', 'Nasdaq'),"
+                            "('AMZN', 'Amazon.com Inc', 'Nasdaq'),"
+                            "('NVDA', 'NVIDIA Corporation', 'Nasdaq'),"
+                            "('F', 'Ford Motor Company', 'New York Stock Exchange'),"
+                            "('XOM', 'Exxon Mobil Corporation', 'New York Stock Exchange'),"
+                            "('TSLA', 'Tesla Inc', 'Nasdaq'),"
+                            "('BABA', 'Alibaba Group Holding Limited', 'New York Stock Exchange'),"
+                            "('DOW', 'Dow Inc', 'New York Stock Exchange'),"
+                            "('BHP', 'BHP Group Limited', 'New York Stock Exchange'),"
+                            "('RIO', 'Rio Tinto Group', 'New York Stock Exchange') "
+                            " on conflict do nothing");
 
 
 } // data name space
