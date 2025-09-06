@@ -32,3 +32,17 @@
  *
  */
 
+
+/*
+    Common settings that may be used in various places
+*/
+
+#ifndef OEM_COMMON_H
+#define OEM_COMMON_H
+
+// define to make const, this allows c++ to build without warnings
+#define char const char
+#include "icons/aaaap_icon.xpm"
+#undef char
+
+#endif // OEM_COMMON_H
