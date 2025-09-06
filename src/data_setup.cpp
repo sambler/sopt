@@ -79,6 +79,10 @@ bool DBConnSetup::setup_data_structure()
             cerr << "Failed creating stocks table!" << endl;
             return setup;
         }
+        if (!create_table_brokers()) {
+            cerr << "Failed creating brokers table!" << endl;
+            return setup;
+        }
         if (!create_table_stock_price_history()) {
             cerr << "Failed creating stock price history table!" << endl;
             return setup;
@@ -174,6 +178,7 @@ bool DBConnSetup::cleanout_test_structure()
         query("drop table stock_activity");
         query("drop table stock_price_history");
         query("drop table stock_dividend_history");
+        query("drop table brokers");
         query("drop table stocks");
         query("drop type market");
         query("drop table config");
@@ -290,6 +295,21 @@ bool DBConnSetup::create_table_stocks()
     return success;
 }
 
+bool DBConnSetup::create_table_brokers()
+{
+    bool success = false;
+    try {
+        query(ddl_table_brokers);
+        query(ddl_pk_brokers);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
 bool DBConnSetup::create_table_stock_price_history()
 {
     bool success = false;
@@ -329,6 +349,7 @@ bool DBConnSetup::create_table_stock_activity()
         query(ddl_table_stock_activity);
         query(ddl_pk_stock_activity);
         query(ddl_fk_stock_activity);
+        query(ddl_fk_brk_stock_activity);
         success = true;
     } catch(pqxx::failure& e) {
         // query shows error
@@ -345,6 +366,7 @@ bool DBConnSetup::create_table_calls()
         query(ddl_table_calls);
         query(ddl_pk_calls);
         query(ddl_fk_calls);
+        query(ddl_fk_brk_calls);
         success = true;
     } catch(pqxx::failure& e) {
         // query shows error
@@ -361,6 +383,7 @@ bool DBConnSetup::create_table_calls_archive()
         query(ddl_table_calls_archive);
         query(ddl_pk_calls_archive);
         query(ddl_fk_calls_archive);
+        query(ddl_fk_brk_calls_archive);
         success = true;
     } catch(pqxx::failure& e) {
         // query shows error
@@ -377,6 +400,7 @@ bool DBConnSetup::create_table_puts()
         query(ddl_table_puts);
         query(ddl_pk_puts);
         query(ddl_fk_puts);
+        query(ddl_fk_brk_puts);
         success = true;
     } catch(pqxx::failure& e) {
         // query shows error
@@ -393,6 +417,7 @@ bool DBConnSetup::create_table_puts_archive()
         query(ddl_table_puts_archive);
         query(ddl_pk_puts_archive);
         query(ddl_fk_puts_archive);
+        query(ddl_fk_brk_puts_archive);
         success = true;
     } catch(pqxx::failure& e) {
         // query shows error
@@ -409,6 +434,7 @@ bool DBConnSetup::create_default_data()
     try {
         start_transaction();
         query(default_stocks);
+        query(default_brokers);
         commit();
         success = true;
     } catch(pqxx::failure& e) {
