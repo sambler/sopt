@@ -34,3 +34,7 @@
 
 // some common functions to be used in different ares
 
+#include "common.h"
+
+const std::string but_update_label{"Update"};
+

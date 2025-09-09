@@ -56,6 +56,13 @@
 					<Add option="-s" />
 				</Linker>
 			</Target>
+			<Target title="gui_icon_setup">
+				<Option type="4" />
+				<Option compiler="clang" />
+				<ExtraCommands>
+					<Add before="magick icons/aaaap_icon.svg -size 256x256 -transparent white icons/aaaap_icon.xpm" />
+				</ExtraCommands>
+			</Target>
 		</Build>
 		<VirtualTargets>
 			<Add alias="Debug" targets="gui_Debug;cli_Debug;" />
@@ -64,6 +71,7 @@
 		<Compiler>
 			<Add option="-Wall" />
 			<Add option="-std=c++23" />
+			<Add option="-I/home/shane/Projects/MyLibBits" />
 			<Add option="-isystem/usr/include/c++/v1 -isystem/usr/include -isystem/usr/local/include" />
 			<Add option="`wxgtk3u-3.2-config --cxxflags`" />
 			<Add option="`wx-config --cflags`" />
@@ -74,8 +82,42 @@
 		<Linker>
 			<Add option="`wxgtk3u-3.2-config --libs` -lpq -lpqxx /usr/local/lib/libboost_filesystem.a" />
 		</Linker>
-		<Unit filename="include/common.h" />
-		<Unit filename="include/data.h" />
+		<Unit filename="include/AboutBox.h">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="include/DetailBroker.h">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="include/DetailCall.h">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="include/DetailPut.h">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="include/DetailStock.h">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="include/SelectBroker.h">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="include/common.h">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+			<Option target="cli_Debug" />
+			<Option target="cli_Release" />
+		</Unit>
+		<Unit filename="include/data.h">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+			<Option target="cli_Debug" />
+			<Option target="cli_Release" />
+		</Unit>
 		<Unit filename="include/data_setup.h">
 			<Option target="cli_Debug" />
 			<Option target="cli_Release" />
@@ -92,8 +134,42 @@
 			<Option target="gui_Debug" />
 			<Option target="gui_Release" />
 		</Unit>
-		<Unit filename="src/common.cpp" />
-		<Unit filename="src/data.cpp" />
+		<Unit filename="src/AboutBox.cpp">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="src/DetailBroker.cpp">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="src/DetailCall.cpp">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="src/DetailPut.cpp">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="src/DetailStock.cpp">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="src/SelectBroker.cpp">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="src/common.cpp">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+			<Option target="cli_Debug" />
+			<Option target="cli_Release" />
+		</Unit>
+		<Unit filename="src/data.cpp">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+			<Option target="cli_Debug" />
+			<Option target="cli_Release" />
+		</Unit>
 		<Unit filename="src/data_setup.cpp">
 			<Option target="cli_Debug" />
 			<Option target="cli_Release" />
@@ -110,7 +186,36 @@
 			<Option target="gui_Debug" />
 			<Option target="gui_Release" />
 		</Unit>
-		<Unit filename="version.h" />
+		<Unit filename="version.h">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+			<Option target="cli_Debug" />
+			<Option target="cli_Release" />
+		</Unit>
+		<Unit filename="wxsmith/AboutBox.wxs">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="wxsmith/DetailBroker.wxs">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="wxsmith/DetailCall.wxs">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="wxsmith/DetailPut.wxs">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="wxsmith/DetailStock.wxs">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
+		<Unit filename="wxsmith/SelectBroker.wxs">
+			<Option target="gui_Debug" />
+			<Option target="gui_Release" />
+		</Unit>
 		<Unit filename="wxsmith/scptframe.wxs">
 			<Option target="gui_Debug" />
 			<Option target="gui_Release" />
@@ -122,10 +227,25 @@
 				<Changes_Log show_changes_editor="0" app_title="released version %M.%m.%b of %p" changeslog_path="ChangesLog.txt" />
 				<Code header_guard="VERSION_H" namespace="AutoVersion" prefix="" />
 			</AutoVersioning>
+			<DoxyBlocks>
+				<comment_style block="0" line="0" />
+				<doxyfile_project />
+				<doxyfile_build />
+				<doxyfile_warnings />
+				<doxyfile_output />
+				<doxyfile_dot class_diagrams="1" />
+				<general />
+			</DoxyBlocks>
 			<wxsmith version="1">
 				<gui name="wxWidgets" src="src/scptApp.cpp" main="scptFrame" init_handlers="necessary" language="CPP" />
 				<resources>
 					<wxFrame wxs="wxsmith/scptframe.wxs" src="src/scptMain.cpp" hdr="include/scptMain.h" fwddecl="0" i18n="1" name="scptFrame" language="CPP" />
+					<wxDialog wxs="wxsmith/AboutBox.wxs" src="src/AboutBox.cpp" hdr="include/AboutBox.h" fwddecl="0" i18n="1" name="AboutBox" language="CPP" />
+					<wxDialog wxs="wxsmith/SelectBroker.wxs" src="src/SelectBroker.cpp" hdr="include/SelectBroker.h" fwddecl="0" i18n="1" name="SelectBroker" language="CPP" />
+					<wxDialog wxs="wxsmith/DetailBroker.wxs" src="src/DetailBroker.cpp" hdr="include/DetailBroker.h" fwddecl="0" i18n="1" name="DetailBroker" language="CPP" />
+					<wxDialog wxs="wxsmith/DetailStock.wxs" src="src/DetailStock.cpp" hdr="include/DetailStock.h" fwddecl="0" i18n="1" name="DetailStock" language="CPP" />
+					<wxDialog wxs="wxsmith/DetailCall.wxs" src="src/DetailCall.cpp" hdr="include/DetailCall.h" fwddecl="0" i18n="1" name="DetailCall" language="CPP" />
+					<wxDialog wxs="wxsmith/DetailPut.wxs" src="src/DetailPut.cpp" hdr="include/DetailPut.h" fwddecl="0" i18n="1" name="DetailPut" language="CPP" />
 				</resources>
 			</wxsmith>
 		</Extensions>

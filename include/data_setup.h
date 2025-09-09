@@ -81,8 +81,9 @@ private:
 
 const string ddl_check_db_exists("select datname from pg_catalog.pg_database where datname=$1");
 
-const string ddl_grant_access("grant select, insert, update on all tables in schema public to $1");
-const string ddl_revoke_delete("revoke delete on all tables in schema public from $1");
+const string ddl_grant_access("grant select, insert, update on all tables in schema public to "); // access role appended before call
+const string ddl_grant_access_seq("grant select, update on all sequences in schema public to "); // access role appended before call
+const string ddl_revoke_delete("revoke delete on all tables in schema public from "); // access role appended before call
 
 const string ddl_check_structure_exists("select tablename from pg_tables where tablename = 'config' ");
 const string ddl_check_expected("config");
@@ -91,6 +92,7 @@ const string ddl_table_config("create table config(key text not null, value text
 const string ddl_start_vers("insert into config(key,value) values('dbvers', '0')");
 const string ddl_set_dbvers("update config set value = $1 where key = 'dbvers' ");
 
+// KEEP IN SYNC with market list in data.cpp
 const string ddl_type_market("create type market as "
                             "enum ('Nasdaq', "
                             "'New York Stock Exchange',"
@@ -180,7 +182,7 @@ const string ddl_table_calls("create table calls ( "
 const string ddl_pk_calls("alter table calls "
                           "add constraint calls_pk primary key(id)");
 const string ddl_fk_calls("alter table calls "
-                          "add constraint calls_have_history foreign key(ticker) "
+                          "add constraint calls_have_stock foreign key(ticker) "
                           "references stocks(ticker) on update cascade on delete restrict");
 const string ddl_fk_brk_calls("alter table calls "
                               "add constraint calls_have_broker foreign key(id_brokers) "
@@ -197,7 +199,7 @@ const string ddl_table_calls_archive("create table calls_archive ( "
 const string ddl_pk_calls_archive("alter table calls_archive "
                                   "add constraint calls_archive_pk primary key(id)");
 const string ddl_fk_calls_archive("alter table calls_archive "
-                                  "add constraint calls_arch_has_history foreign key(ticker) "
+                                  "add constraint calls_arch_have_stock foreign key(ticker) "
                                   "references stocks(ticker) on update cascade on delete restrict");
 const string ddl_fk_brk_calls_archive("alter table calls_archive "
                                       "add constraint calls_arch_have_broker foreign key(id_brokers) "
@@ -214,7 +216,7 @@ const string ddl_table_puts("create table puts ( "
 const string ddl_pk_puts("alter table puts "
                          "add constraint puts_pk primary key(id)");
 const string ddl_fk_puts("alter table puts "
-                         "add constraint puts_have_history foreign key(ticker) "
+                         "add constraint puts_have_stock foreign key(ticker) "
                          "references stocks(ticker) on update cascade on delete restrict");
 const string ddl_fk_brk_puts("alter table puts "
                              "add constraint puts_have_broker foreign key(id_brokers) "
@@ -231,7 +233,7 @@ const string ddl_table_puts_archive("create table puts_archive ( "
 const string ddl_pk_puts_archive("alter table puts_archive "
                                  "add constraint puts_archive_pk primary key(id)");
 const string ddl_fk_puts_archive("alter table puts_archive "
-                                 "add constraint puts_arch_has_history foreign key(ticker) "
+                                 "add constraint puts_arch_have_stock foreign key(ticker) "
                                  "references stocks(ticker) on update cascade on delete restrict");
 const string ddl_fk_brk_puts_archive("alter table puts_archive "
                                      "add constraint puts_arch_have_broker foreign key(id_brokers) "

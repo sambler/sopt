@@ -111,6 +111,12 @@ bool DBConnSetup::setup_data_structure()
             cerr << "Failed creating puts archive table!" << endl;
             return setup;
         }
+        string qry_access{ddl_grant_access + db_owner};
+        query(qry_access);
+        qry_access = ddl_grant_access_seq + db_owner;
+        query(qry_access);
+        qry_access = ddl_revoke_delete + db_owner;
+        query(qry_access);
         create_default_data();
         query(ddl_set_dbvers, pqxx::params{DBVERS});
         commit();

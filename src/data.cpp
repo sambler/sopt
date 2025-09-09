@@ -62,6 +62,8 @@ string database_name{"scpt_data"};
 string database_user{"scpt"};
 string database_passwd{"NOPASS"}; // TODO hold passwd safely??
 
+string active_broker{"All"};
+string active_stock{"All"};
 
 wxFileName ConfigFile()
 {
@@ -99,6 +101,8 @@ void SaveSettings()
     c_file.AddLine(wxString::Format("port: %s", database_port));
     c_file.AddLine(wxString::Format("name: %s", database_name));
     c_file.AddLine(wxString::Format("user: %s", database_user));
+    c_file.AddLine(wxString::Format("broker: %s", active_broker));
+    c_file.AddLine(wxString::Format("stock: %s", active_stock));
     c_file.Write();
 }
 
@@ -125,6 +129,10 @@ void ReadSettings()
                 database_name = val;
             }else if(line.starts_with("user:")) {
                 database_user = val;
+            }else if(line.starts_with("broker:")) {
+                active_broker = val;
+            }else if(line.starts_with("stock:")) {
+                active_stock = val;
             }
         }
     }
@@ -138,6 +146,8 @@ void ShowSettings()
     cout << "Db: " << database_name << endl;
     cout << "User: " << database_user << endl;
     cout << "Passwd: " << database_passwd << endl;
+    cout << "Broker: " << active_broker << endl;
+    cout << "Stock: " << active_stock << endl;
 #endif // DEBUGGING
 }
 
@@ -148,6 +158,26 @@ namespace data
 {
 const int DBVERS = 1;
 const string NOPASS{"NOPASS"};
+
+// KEEP IN SYNC with pg market type definition in data_setup.h
+const vector<string> markets{   "Nasdaq",
+                                "New York Stock Exchange",
+                                "London Stock Exchange",
+                                "Australian Securities Exchange",
+                                "Bombay Stock Exchange",
+                                "Euronext",
+                                "German Stock Exchange",
+                                "Hong Kong Stock Exchange",
+                                "Korea Exchange",
+                                "National Stock Exchange",
+                                "SIX Swiss Exchange",
+                                "Saudi Exchange",
+                                "Shanghai Stock Exchange",
+                                "Shenzhen Stock Exchange",
+                                "Taiwan Stock Exchange",
+                                "Tehran Stock Exchange",
+                                "Tokyo Stock Exchange",
+                                "Toronto Stock Exchange"};
 
 void DBConn::Setup(string user, string pass, string dbname, string host, string port)
 {
@@ -311,12 +341,641 @@ int DBConn::get_db_version()
     return query(ddl_get_dbvers).at(0,0).as<int>();
 }
 
+bool DBConn::insert_stock(Stock s)
+{
+    try {
+        pqxx::result res = query(qry_stock_insert, pqxx::params{s.ticker(), s.name(), s.market()});
+        commit();
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
 
+bool DBConn::update_stock(Stock s)
+{
+    try {
+        pqxx::result res = query(qry_stock_update, pqxx::params{s.name(), s.market(), s.ticker(), s.id()});
+        commit();
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
+vector<Stock> DBConn::get_stock_list()
+{
+    vector<Stock> stock_list;
+    try {
+        pqxx::result res = query(qry_stock_list_all);
+        for(auto r : res) {
+            int id{0};
+            if(!r["id"].is_null()) {
+                id = r["id"].as<int>();
+            }
+            string ticker{""};
+            if(!r["ticker"].is_null()) {
+                ticker = r["ticker"].as<string>();
+            }
+            string name{""};
+            if(!r["name"].is_null()) {
+                name = r["name"].as<string>();
+            }
+            string market{""};
+            if(!r["market"].is_null()) {
+                market = r["market"].as<string>();
+            }
+            Stock s{id, ticker, name, market};
+            stock_list.push_back(s);
+        }
+    }catch(pqxx::failure& e){
+#if DEBUGGING
+        cerr << "err running query: " << qry_stock_list_all << endl;
+        cerr << e.what() << endl;
+#endif // DEBUGGING
+    }catch(std::exception& e) {
+        cerr << e.what() << endl;
+    }
+    return  stock_list;
+}
+
+Stock DBConn::get_stock(int id)
+{
+    try {
+        pqxx::result res = query(qry_stock_select_id, pqxx::params{id});
+        int id{0};
+        if(!res[0]["id"].is_null()) {
+            id = res[0]["id"].as<int>();
+        }
+        string ticker{""};
+        if(!res[0]["ticker"].is_null()) {
+            ticker = res[0]["ticker"].as<string>();
+        }
+        string name{""};
+        if(!res[0]["name"].is_null()) {
+            name = res[0]["name"].as<string>();
+        }
+        string market{""};
+        if(!res[0]["market"].is_null()) {
+            market = res[0]["market"].as<string>();
+        }
+        Stock s{id, ticker, name, market};
+        return s;
+    }catch(pqxx::failure& e){
+#if DEBUGGING
+        cerr << "err running query: " << qry_stock_select_id << endl;
+        cerr << e.what() << endl;
+#endif // DEBUGGING
+    }catch(std::exception& e) {
+        cerr << e.what() << endl;
+    }
+    return  Stock();
+}
+
+bool DBConn::insert_broker(Broker b)
+{
+    try {
+        pqxx::result res = query(qry_broker_insert, pqxx::params{b.name(), b.site()});
+        commit();
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
+bool DBConn::update_broker(Broker b)
+{
+    try {
+        if(b.id()) {
+            pqxx::result res = query(qry_broker_update, pqxx::params{b.name(), b.site(), b.id()});
+            commit();
+        }else{
+            return insert_broker(b);
+        }
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
+vector<Broker> DBConn::get_broker_list()
+{
+    vector<Broker> broker_list;
+    try {
+        pqxx::result res = query(qry_brokers_list_all);
+        for(auto r : res) {
+            int id{0};
+            if(!r["id"].is_null()) {
+                id = r["id"].as<int>();
+            }
+            string name{""};
+            if(!r["name"].is_null()) {
+                name = r["name"].as<string>();
+            }
+            string site{""};
+            if(!r["site"].is_null()) {
+                site = r["site"].as<string>();
+            }
+            Broker b{id, name, site};
+            broker_list.push_back(b);
+        }
+    }catch(pqxx::failure& e){
+#if DEBUGGING
+        cerr << "err running query: " << qry_brokers_list_all << endl;
+        cerr << e.what() << endl;
+#endif // DEBUGGING
+    }catch(std::exception& e) {
+        cerr << e.what() << endl;
+    }
+    return  broker_list;
+}
+
+Broker DBConn::get_broker(int id)
+{
+    try {
+        pqxx::result res = query(qry_broker_select_id, pqxx::params{id});
+        int id{0};
+        if(!res[0]["id"].is_null()) {
+            id = res[0]["id"].as<int>();
+        }
+        string name{""};
+        if(!res[0]["name"].is_null()) {
+            name = res[0]["name"].as<string>();
+        }
+        string site{""};
+        if(!res[0]["site"].is_null()) {
+            site = res[0]["site"].as<string>();
+        }
+        Broker b{id, name, site};
+        return b;
+    }catch(pqxx::failure& e){
+#if DEBUGGING
+        cerr << "err running query: " << qry_broker_select_id << endl;
+        cerr << e.what() << endl;
+#endif // DEBUGGING
+    }catch(std::exception& e) {
+        cerr << e.what() << endl;
+    }
+    return Broker();
+}
+
+bool DBConn::insert_call(Call c)
+{
+    try {
+        pqxx::result res = query(qry_call_insert, pqxx::params{ c.ticker(),
+                                                                c.broker_id(),
+                                                                c.happened(),
+                                                                c.expire(),
+                                                                c.qty(),
+                                                                c.price()});
+        commit();
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
+bool DBConn::update_call(Call c)
+{
+    try {
+        if(c.id()) {
+            pqxx::result res = query(qry_call_update, pqxx::params{ c.ticker(),
+                                                                    c.broker_id(),
+                                                                    c.happened(),
+                                                                    c.expire(),
+                                                                    c.qty(),
+                                                                    c.price(),
+                                                                    c.id()});
+            commit();
+        }else{
+            return insert_call(c);
+        }
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
+vector<Call> DBConn::get_call_list()
+{
+    vector<Call> call_list;
+    try {
+        pqxx::result res = query(qry_call_list_all);
+        for(auto r : res) {
+            int id{0};
+            if(!r["id"].is_null()) {
+                id = r["id"].as<int>();
+            }
+            string ticker{""};
+            if(!r["ticker"].is_null()) {
+                ticker = r["ticker"].as<string>();
+            }
+            int bid{0};
+            if(!r["id_brokers"].is_null()) {
+                bid = r["id_brokers"].as<int>();
+            }
+            string brok_name{""};
+            if(!r["broker_name"].is_null()) {
+                brok_name = r["broker_name"].as<string>();
+            }
+            string happ{""};
+            if(!r["happened"].is_null()) {
+                happ = r["happened"].as<string>();
+            }
+            string exp{""};
+            if(!r["expiry"].is_null()) {
+                exp = r["expiry"].as<string>();
+            }
+            int qty{0};
+            if(!r["qty"].is_null()) {
+                qty = r["qty"].as<int>();
+            }
+            double price{0.0};
+            if(!r["price"].is_null()) {
+                price = r["price"].as<double>();
+            }
+            Call c{id, ticker, bid, brok_name, happ, exp, qty, price};
+            call_list.push_back(c);
+        }
+    }catch(pqxx::failure& e){
+#if DEBUGGING
+        cerr << "err running query: " << qry_call_list_all << endl;
+        cerr << e.what() << endl;
+#endif // DEBUGGING
+    }catch(std::exception& e) {
+        cerr << e.what() << endl;
+    }
+    return  call_list;
+}
+
+Call DBConn::get_call(int id)
+{
+    try {
+        pqxx::result res = query(qry_call_select_id, pqxx::params{id});
+        int id{0};
+        if(!res[0]["id"].is_null()) {
+            id = res[0]["id"].as<int>();
+        }
+        string ticker{""};
+        if(!res[0]["ticker"].is_null()) {
+            ticker = res[0]["ticker"].as<string>();
+        }
+        int bid{0};
+        if(!res[0]["id_brokers"].is_null()) {
+            bid = res[0]["id_brokers"].as<int>();
+        }
+        string brok_name{""};
+        if(!res[0]["broker_name"].is_null()) {
+            brok_name = res[0]["broker_name"].as<string>();
+        }
+        string happ{""};
+        if(!res[0]["happened"].is_null()) {
+            happ = res[0]["happened"].as<string>();
+        }
+        string exp{""};
+        if(!res[0]["expiry"].is_null()) {
+            exp = res[0]["expiry"].as<string>();
+        }
+        int qty{0};
+        if(!res[0]["qty"].is_null()) {
+            qty = res[0]["qty"].as<int>();
+        }
+        double price{0.0};
+        if(!res[0]["price"].is_null()) {
+            price = res[0]["price"].as<double>();
+        }
+        Call c{id, ticker, bid, brok_name, happ, exp, qty, price};
+        return c;
+    }catch(pqxx::failure& e){
+#if DEBUGGING
+        cerr << "err running query: " << qry_call_select_id << endl;
+        cerr << e.what() << endl;
+#endif // DEBUGGING
+    }catch(std::exception& e) {
+        cerr << e.what() << endl;
+    }
+    return  Call();
+}
+
+bool DBConn::insert_put(Put p)
+{
+    try {
+        pqxx::result res = query(qry_put_insert, pqxx::params{  p.ticker(),
+                                                                p.broker_id(),
+                                                                p.happened(),
+                                                                p.expire(),
+                                                                p.qty(),
+                                                                p.price()});
+        commit();
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
+bool DBConn::update_put(Put p)
+{
+    try {
+        if(p.id()) {
+            pqxx::result res = query(qry_put_update, pqxx::params{ p.ticker(),
+                                                                   p.broker_id(),
+                                                                   p.happened(),
+                                                                   p.expire(),
+                                                                   p.qty(),
+                                                                   p.price(),
+                                                                   p.id()});
+            commit();
+        }else{
+            return insert_put(p);
+        }
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
+vector<Put> DBConn::get_put_list()
+{
+    vector<Put> put_list;
+    try {
+        pqxx::result res = query(qry_put_list_all);
+        for(auto r : res) {
+            int id{0};
+            if(!r["id"].is_null()) {
+                id = r["id"].as<int>();
+            }
+            string ticker{""};
+            if(!r["ticker"].is_null()) {
+                ticker = r["ticker"].as<string>();
+            }
+            int bid{0};
+            if(!r["id_brokers"].is_null()) {
+                bid = r["id_brokers"].as<int>();
+            }
+            string brok_name{""};
+            if(!r["broker_name"].is_null()) {
+                brok_name = r["broker_name"].as<string>();
+            }
+            string happ{""};
+            if(!r["happened"].is_null()) {
+                happ = r["happened"].as<string>();
+            }
+            string exp{""};
+            if(!r["expiry"].is_null()) {
+                exp = r["expiry"].as<string>();
+            }
+            int qty{0};
+            if(!r["qty"].is_null()) {
+                qty = r["qty"].as<int>();
+            }
+            double price{0.0};
+            if(!r["price"].is_null()) {
+                price = r["price"].as<double>();
+            }
+            Put p{id, ticker, bid, brok_name, happ, exp, qty, price};
+            put_list.push_back(p);
+        }
+    }catch(pqxx::failure& e){
+#if DEBUGGING
+        cerr << "err running query: " << qry_put_list_all << endl;
+        cerr << e.what() << endl;
+#endif // DEBUGGING
+    }catch(std::exception& e) {
+        cerr << e.what() << endl;
+    }
+    return  put_list;
+}
+
+Put DBConn::get_put(int id)
+{
+    try {
+        pqxx::result res = query(qry_put_select_id, pqxx::params{id});
+        int id{0};
+        if(!res[0]["id"].is_null()) {
+            id = res[0]["id"].as<int>();
+        }
+        string ticker{""};
+        if(!res[0]["ticker"].is_null()) {
+            ticker = res[0]["ticker"].as<string>();
+        }
+        int bid{0};
+        if(!res[0]["id_brokers"].is_null()) {
+            bid = res[0]["id_brokers"].as<int>();
+        }
+        string brok_name{""};
+        if(!res[0]["broker_name"].is_null()) {
+            brok_name = res[0]["broker_name"].as<string>();
+        }
+        string happ{""};
+        if(!res[0]["happened"].is_null()) {
+            happ = res[0]["happened"].as<string>();
+        }
+        string exp{""};
+        if(!res[0]["expiry"].is_null()) {
+            exp = res[0]["expiry"].as<string>();
+        }
+        int qty{0};
+        if(!res[0]["qty"].is_null()) {
+            qty = res[0]["qty"].as<int>();
+        }
+        double price{0.0};
+        if(!res[0]["price"].is_null()) {
+            price = res[0]["price"].as<double>();
+        }
+        Put p{id, ticker, bid, brok_name, happ, exp, qty, price};
+        return p;
+    }catch(pqxx::failure& e){
+#if DEBUGGING
+        cerr << "err running query: " << qry_put_select_id << endl;
+        cerr << e.what() << endl;
+#endif // DEBUGGING
+    }catch(std::exception& e) {
+        cerr << e.what() << endl;
+    }
+    return  Put();
+}
 
 
 } // data name space
 
 namespace cache
 {
+
+BrokersCache CacheBrokers;
+
+void BrokersCache::Refresh()
+{
+    DBConn db;
+    m_cache_data.clear();
+    m_cache_data = db.get_broker_list();
+}
+
+int BrokersCache::id(string name)
+{
+    for(Broker b : m_cache_data) {
+        if(b.name() == name) {
+            return b.id();
+        }
+    }
+    return 0;
+}
+
+string BrokersCache::name(int id)
+{
+    for(Broker b : m_cache_data) {
+        if(b.id() == id) {
+            return b.name();
+        }
+    }
+    return "";
+}
+
+string BrokersCache::site(int id)
+{
+    for(Broker b : m_cache_data) {
+        if(b.id() == id) {
+            return b.site();
+        }
+    }
+    return "";
+}
+
+string BrokersCache::site(string name)
+{
+    for(Broker b : m_cache_data) {
+        if(b.name() == name) {
+            return b.site();
+        }
+    }
+    return "";
+}
+
+Broker BrokersCache::broker_from_list_index(int idx)
+{
+    return m_cache_data[idx];
+}
+
+vector<Broker> BrokersCache::brokers_list()
+{
+    return m_cache_data;
+}
+
+Broker BrokersCache::get_broker(int id)
+{
+    for(Broker b : m_cache_data) {
+        if(b.id() == id) {
+            return b;
+        }
+    }
+    return Broker(0, "", "");
+}
+
+StocksCache CacheStocks;
+
+
+
+void StocksCache::Refresh()
+{
+    DBConn db;
+    m_cache_data.clear();
+    m_cache_data = db.get_stock_list();
+}
+
+int StocksCache::id(string ticker)
+{
+    for(Stock s : m_cache_data) {
+        if(s.ticker() == ticker) {
+            return s.id();
+        }
+    }
+    return 0;
+}
+
+string StocksCache::display(string ticker)
+{
+    return ticker + TICKER_NAME_SEP + name(ticker);
+}
+
+string StocksCache::ticker(int id)
+{
+    for(Stock s : m_cache_data) {
+        if(s.id() == id) {
+            return s.ticker();
+        }
+    }
+    return "";
+}
+
+string StocksCache::name(int id)
+{
+    for(Stock s : m_cache_data) {
+        if(s.id() == id) {
+            return s.name();
+        }
+    }
+    return "";
+}
+
+string StocksCache::name(string ticker)
+{
+    for(Stock s : m_cache_data) {
+        if(s.ticker() == ticker) {
+            return s.name();
+        }
+    }
+    return "";
+}
+
+string StocksCache::market(int id)
+{
+    for(Stock s : m_cache_data) {
+        if(s.id() == id) {
+            return s.market();
+        }
+    }
+    return "";
+}
+
+string StocksCache::market(string ticker)
+{
+    for(Stock s : m_cache_data) {
+        if(s.ticker() == ticker) {
+            return s.market();
+        }
+    }
+    return "";
+}
+
+vector<Stock> StocksCache::stock_list()
+{
+    return m_cache_data;
+}
+
+Stock StocksCache::get_stock(int id)
+{
+    for(Stock s : m_cache_data) {
+        if(s.id() == id) {
+            return s;
+        }
+    }
+    return Stock(0, "", "", "");
+}
+
 
 } // cache name space

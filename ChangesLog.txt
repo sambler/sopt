@@ -1,0 +1,6 @@
+09 September 2025
+   released version 1.0.0 of scpt
+
+     Change log:
+        -Added: initial project setup
+

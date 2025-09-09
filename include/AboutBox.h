@@ -32,8 +32,8 @@
  *
  */
 
-#ifndef OEM_ABOUTBOX_H
-#define OEM_ABOUTBOX_H
+#ifndef SCPT_ABOUTBOX_H
+#define SCPT_ABOUTBOX_H
 
 
 //(*Headers(AboutBox)
@@ -74,4 +74,4 @@ class AboutBox: public wxDialog
 		DECLARE_EVENT_TABLE()
 };
 
-#endif // OEM_ABOUTBOX_H
+#endif // SCPT_ABOUTBOX_H

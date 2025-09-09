@@ -37,12 +37,16 @@
     Common settings that may be used in various places
 */
 
-#ifndef OEM_COMMON_H
-#define OEM_COMMON_H
+#ifndef SCPT_COMMON_H
+#define SCPT_COMMON_H
+
+#include <iostream>
+
+extern const std::string but_update_label;
 
 // define to make const, this allows c++ to build without warnings
 #define char const char
 #include "icons/aaaap_icon.xpm"
 #undef char
 
-#endif // OEM_COMMON_H
+#endif // SCPT_COMMON_H
