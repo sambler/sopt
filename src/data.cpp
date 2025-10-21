@@ -693,10 +693,6 @@ vector<Call> DBConn::get_call_list()
             if(!r["id_brokers"].is_null()) {
                 bid = r["id_brokers"].as<int>();
             }
-            string brok_name{""};
-            if(!r["broker_name"].is_null()) {
-                brok_name = r["broker_name"].as<string>();
-            }
             string happ{""};
             if(!r["happened"].is_null()) {
                 happ = r["happened"].as<string>();
@@ -713,7 +709,7 @@ vector<Call> DBConn::get_call_list()
             if(!r["price"].is_null()) {
                 price = r["price"].as<double>();
             }
-            Call c{id, ticker, bid, brok_name, happ, exp, qty, price};
+            Call c{id, ticker, bid, happ, exp, qty, price};
             call_list.push_back(c);
         }
     }catch(pqxx::failure& e){
@@ -743,10 +739,6 @@ Call DBConn::get_call(int id)
         if(!res[0]["id_brokers"].is_null()) {
             bid = res[0]["id_brokers"].as<int>();
         }
-        string brok_name{""};
-        if(!res[0]["broker_name"].is_null()) {
-            brok_name = res[0]["broker_name"].as<string>();
-        }
         string happ{""};
         if(!res[0]["happened"].is_null()) {
             happ = res[0]["happened"].as<string>();
@@ -763,7 +755,7 @@ Call DBConn::get_call(int id)
         if(!res[0]["price"].is_null()) {
             price = res[0]["price"].as<double>();
         }
-        Call c{id, ticker, bid, brok_name, happ, exp, qty, price};
+        Call c{id, ticker, bid, happ, exp, qty, price};
         return c;
     }catch(pqxx::failure& e){
 #if DEBUGGING
@@ -835,10 +827,6 @@ vector<Put> DBConn::get_put_list()
             if(!r["id_brokers"].is_null()) {
                 bid = r["id_brokers"].as<int>();
             }
-            string brok_name{""};
-            if(!r["broker_name"].is_null()) {
-                brok_name = r["broker_name"].as<string>();
-            }
             string happ{""};
             if(!r["happened"].is_null()) {
                 happ = r["happened"].as<string>();
@@ -855,7 +843,7 @@ vector<Put> DBConn::get_put_list()
             if(!r["price"].is_null()) {
                 price = r["price"].as<double>();
             }
-            Put p{id, ticker, bid, brok_name, happ, exp, qty, price};
+            Put p{id, ticker, bid, happ, exp, qty, price};
             put_list.push_back(p);
         }
     }catch(pqxx::failure& e){
@@ -885,10 +873,6 @@ Put DBConn::get_put(int id)
         if(!res[0]["id_brokers"].is_null()) {
             bid = res[0]["id_brokers"].as<int>();
         }
-        string brok_name{""};
-        if(!res[0]["broker_name"].is_null()) {
-            brok_name = res[0]["broker_name"].as<string>();
-        }
         string happ{""};
         if(!res[0]["happened"].is_null()) {
             happ = res[0]["happened"].as<string>();
@@ -905,7 +889,7 @@ Put DBConn::get_put(int id)
         if(!res[0]["price"].is_null()) {
             price = res[0]["price"].as<double>();
         }
-        Put p{id, ticker, bid, brok_name, happ, exp, qty, price};
+        Put p{id, ticker, bid, happ, exp, qty, price};
         return p;
     }catch(pqxx::failure& e){
 #if DEBUGGING

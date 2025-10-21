@@ -168,7 +168,6 @@ public:
     Call() : m_id(0),
              m_ticker(""),
              m_broker(0),
-             m_broker_name(""),
              m_happened(""),
              m_expire(""),
              m_qty(0),
@@ -176,14 +175,12 @@ public:
     Call(int id,
          string ticker,
          int broker,
-         string broker_name,
          string happ,
          string exp,
          int qty,
          double price) : m_id(id),
                          m_ticker(ticker),
                          m_broker(broker),
-                         m_broker_name(broker_name),
                          m_happened(happ),
                          m_expire(exp),
                          m_qty(qty),
@@ -192,7 +189,6 @@ public:
     int id() const {return m_id;}
     string ticker() const {return m_ticker;}
     int broker_id() const {return m_broker;}
-    string broker_name() const {return m_broker_name;}
     string happened() const {return m_happened;}
     string expire() const {return m_expire;}
     int qty() const {return m_qty;}
@@ -202,7 +198,6 @@ private:
     int m_id;
     string m_ticker;
     int m_broker;
-    string m_broker_name;
     string m_happened;
     string m_expire;
     int m_qty;
@@ -216,7 +211,6 @@ public:
     Put() : m_id(0),
             m_ticker(""),
             m_broker(0),
-            m_broker_name(""),
             m_happened(""),
             m_expire(""),
             m_qty(0),
@@ -224,14 +218,12 @@ public:
     Put(int id,
         string ticker,
         int broker,
-        string broker_name,
         string happ,
         string exp,
         int qty,
         double price) : m_id(id),
                         m_ticker(ticker),
                         m_broker(broker),
-                        m_broker_name(broker_name),
                         m_happened(happ),
                         m_expire(exp),
                         m_qty(qty),
@@ -240,7 +232,6 @@ public:
     int id() const {return m_id;}
     string ticker() const {return m_ticker;}
     int broker_id() const {return m_broker;}
-    string broker_name() const {return m_broker_name;}
     string happened() const {return m_happened;}
     string expire() const {return m_expire;}
     int qty() const {return m_qty;}
@@ -250,7 +241,6 @@ private:
     int m_id;
     string m_ticker;
     int m_broker;
-    string m_broker_name;
     string m_happened;
     string m_expire;
     int m_qty;
@@ -336,11 +326,11 @@ const string qry_call_update{"update calls set "
                              "qty=$5, "
                              "price=$6 "
                              "where id=$7"};
-const string qry_call_select_id{"select id, ticker, id_brokers, (select name from brokers where id=id_brokers) as broker_name, "
+const string qry_call_select_id{"select id, ticker, id_brokers, "
                                 "happened, expiry, qty, price from calls where id=$1"};
-const string qry_call_list_all{"select id, ticker, id_brokers, (select name from brokers where id=id_brokers) as broker_name, "
+const string qry_call_list_all{"select id, ticker, id_brokers, "
                                "happened, expiry, qty, price from calls order by expiry"};
-const string qry_call_list_broker{"select id, ticker, id_brokers, (select name from brokers where id=id_brokers) as broker_name, "
+const string qry_call_list_broker{"select id, ticker, id_brokers, "
                                   "happened, expiry, qty, price from calls where id_brokers=$1 order by expiry"};
 
 const string qry_put_insert{"insert into puts(ticker, id_brokers, happened, expiry, qty, price) values ($1, $2, $3, $4, $5, $6)"};
@@ -352,11 +342,11 @@ const string qry_put_update{"update puts set "
                             "qty=$5, "
                             "price=$6 "
                             "where id=$7"};
-const string qry_put_select_id{"select id, ticker, id_brokers, (select name from brokers where id=id_brokers) as broker_name, "
+const string qry_put_select_id{"select id, ticker, id_brokers, "
                                "happened, expiry, qty, price from puts where id=$1"};
-const string qry_put_list_all{"select id, ticker, id_brokers, (select name from brokers where id=id_brokers) as broker_name, "
+const string qry_put_list_all{"select id, ticker, id_brokers, "
                               "happened, expiry, qty, price from puts order by expiry"};
-const string qry_put_list_broker{"select id, ticker, id_brokers, (select name from brokers where id=id_brokers) as broker_name, "
+const string qry_put_list_broker{"select id, ticker, id_brokers, "
                                  "happened, expiry, qty, price from puts where id_brokers=$1 order by expiry"};
 
 
