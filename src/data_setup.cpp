@@ -79,6 +79,9 @@ bool DBConnSetup::setup_data_structure()
             cerr << "Failed creating stocks table!" << endl;
             return setup;
         }
+        if (!create_table_banking()) {
+            cerr << "Failed creating banking table!" << endl;
+        }
         if (!create_table_brokers()) {
             cerr << "Failed creating brokers table!" << endl;
             return setup;
@@ -307,6 +310,34 @@ bool DBConnSetup::create_table_brokers()
     try {
         query(ddl_table_brokers);
         query(ddl_pk_brokers);
+        success = true;
+    } catch(pqxx::failure& e) {
+        // query shows error
+        // we just want to get to return no success
+    }
+
+    return success;
+}
+
+const string ddl_table_banking("create table banking(id serial, "
+                               "id_brokers integer, "
+                               "happened timestamptz default now(), "
+                               "credit numeric(16,4), "
+                               "debit numeric(16,4), "
+                               "description text )");
+const string ddl_pk_banking("alter table banking "
+                            "add constraint banking_pk primary key(id)");
+const string ddl_fk_brk_banking("alter table banking "
+                                "add constraint banking_has_broker foreign key(id_brokers) "
+                                "references brokers(id) on update cascade on delete restrict");
+
+bool DBConnSetup::create_table_banking()
+{
+    bool success = false;
+    try {
+        query(ddl_table_banking);
+        query(ddl_pk_banking);
+        query(ddl_fk_brk_banking);
         success = true;
     } catch(pqxx::failure& e) {
         // query shows error

@@ -67,6 +67,7 @@ private:
     bool create_functions();
     bool create_table_stocks();
     bool create_table_brokers();
+    bool create_table_banking();
     bool create_table_stock_price_history();
     bool create_table_stock_dividend_history();
     bool create_table_stock_activity();

@@ -99,6 +99,44 @@ private:
 };
 
 
+class Banking
+{
+public:
+    Banking() : m_id(0),
+                m_broker(0),
+                m_happened(""),
+                m_credit(0.0),
+                m_debit(0.0),
+                m_desc("") {}
+    Banking(int id,
+            int broker,
+            string happened,
+            double credit,
+            double debit,
+            string desc) : m_id(id),
+                           m_broker(broker),
+                           m_happened(happened),
+                           m_credit(credit),
+                           m_debit(debit),
+                           m_desc(desc) {}
+
+    int id() const {return m_id;}
+    int broker_id() const {return m_broker;}
+    string happened() const {return m_happened;}
+    double credit() const {return m_credit;}
+    double debit() const {return m_debit;}
+    string description() const {return m_desc;}
+
+private:
+    int m_id;
+    int m_broker;
+    string m_happened;
+    double m_credit;
+    double m_debit;
+    string m_desc;
+};
+
+
 class Stock
 {
 public:
@@ -251,6 +289,11 @@ public:
     bool update_broker(Broker b);
     vector<Broker> get_broker_list();
     Broker get_broker(int id);
+
+    bool insert_banking(Banking b);
+    bool update_banking(Banking b);
+    vector<Banking> get_banking_list(Broker b);
+    double get_broker_balance(Broker b);
 
     bool insert_call(Call c);
     bool update_call(Call c);

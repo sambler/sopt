@@ -527,6 +527,113 @@ Broker DBConn::get_broker(int id)
     return Broker();
 }
 
+const string qry_banking_insert("insert into banking(id_brokers, happened, credit, debit, description) values "
+                                "($1, $2, $3, $4, $5)");
+
+bool DBConn::insert_banking(Banking b)
+{
+    try {
+        pqxx::result res = query(qry_banking_insert, pqxx::params{b.broker_id(), b.happened(), b.credit(), b.debit(), b.description()});
+        commit();
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
+const string qry_banking_update("update banking set "
+                                "id_brokers=$1, "
+                                "happened=$2, "
+                                "credit=$3, "
+                                "debit=$4, "
+                                "description=$5 "
+                                "where id=$6");
+
+bool DBConn::update_banking(Banking b)
+{
+    try {
+        if(b.id()) {
+            pqxx::result res = query(qry_banking_update, pqxx::params{b.broker_id(), b.happened(), b.credit(), b.debit(), b.description(), b.id()});
+            commit();
+        }else{
+            return insert_banking(b);
+        }
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
+const string qry_banking_list_broker("select id, id_brokers, happened, credit, debit, description "
+                                     "from banking "
+                                     "where id_brokers=$1 "
+                                     "order by happened desc");
+
+vector<Banking> DBConn::get_banking_list(Broker b)
+{
+    vector<Banking> banking_list;
+    try {
+        pqxx::result res = query(qry_banking_list_broker, pqxx::params{b.id()});
+        for(auto r : res) {
+            int id{0};
+            if(!r["id"].is_null()) {
+                id = r["id"].as<int>();
+            }
+            int id_brokers{0};
+            if(!r["id_brokers"].is_null()) {
+                id_brokers = r["id_brokers"].as<int>();
+            }
+            string happened{""};
+            if(!r["happened"].is_null()) {
+                happened = r["happened"].as<string>();
+            }
+            double credit{0};
+            if(!r["credit"].is_null()) {
+                credit = r["credit"].as<double>();
+            }
+            double debit{0};
+            if(!r["debit"].is_null()) {
+                debit = r["debit"].as<double>();
+            }
+            string desc{""};
+            if(!r["description"].is_null()) {
+                desc = r["description"].as<string>();
+            }
+            Banking b{id, id_brokers, happened, credit, debit, desc};
+            banking_list.push_back(b);
+        }
+    }catch(pqxx::failure& e){
+#if DEBUGGING
+        cerr << "err running query: " << qry_banking_list_broker << endl;
+        cerr << e.what() << endl;
+#endif // DEBUGGING
+    }catch(std::exception& e) {
+        cerr << e.what() << endl;
+    }
+    return  banking_list;
+}
+
+const string qry_broker_balance("select (sum(credit) - sum(debit)) as balance "
+                                "from banking "
+                                "where id_brokers=$1");
+
+double DBConn::get_broker_balance(Broker b)
+{
+    try {
+        pqxx::result res = query(qry_broker_balance, pqxx::params{b.id()});
+        commit();
+    }catch(pqxx::failure& e) {
+        return false;
+    }catch(const std::exception& e) {
+        return false;
+    }
+    return true;
+}
+
 bool DBConn::insert_call(Call c)
 {
     try {
