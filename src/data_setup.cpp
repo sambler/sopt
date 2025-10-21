@@ -52,6 +52,15 @@ DBConnSetup::~DBConnSetup()
 {
 }
 
+const string ddl_check_structure_exists("select tablename from pg_tables where tablename = 'config' ");
+const string ddl_check_expected("config");
+
+const string ddl_grant_access("grant select, insert, update on all tables in schema public to "); // access role appended before call
+const string ddl_grant_access_seq("grant select, update on all sequences in schema public to "); // access role appended before call
+const string ddl_revoke_delete("revoke delete on all tables in schema public from "); // access role appended before call
+
+const string ddl_set_dbvers("update config set value = $1 where key = 'dbvers' ");
+
 bool DBConnSetup::setup_data_structure()
 {
     bool setup{false};
@@ -200,6 +209,8 @@ bool DBConnSetup::cleanout_test_structure()
 }
 #endif
 
+const string ddl_check_db_exists("select datname from pg_catalog.pg_database where datname=$1");
+
 bool DBConnSetup::create_database(string dbname)
 {
     bool setup{false};
@@ -259,6 +270,9 @@ bool DBConnSetup::create_database(string dbname)
     return setup;
 }
 
+const string ddl_table_config("create table config(key text not null, value text not null)");
+const string ddl_start_vers("insert into config(key,value) values('dbvers', '0')");
+
 bool DBConnSetup::create_table_config()
 {
     bool success = false;
@@ -289,6 +303,13 @@ bool DBConnSetup::create_functions()
     return success;
 }
 
+const string ddl_table_stocks("create table stocks(id serial, "
+                              "ticker varchar(6) not null, "
+                              "name text, "
+                              "market market )");
+const string ddl_pk_stocks( "alter table stocks "
+                            "add constraint stocks_pk primary key(ticker)");
+
 bool DBConnSetup::create_table_stocks()
 {
     bool success = false;
@@ -303,6 +324,12 @@ bool DBConnSetup::create_table_stocks()
 
     return success;
 }
+
+const string ddl_table_brokers("create table brokers(id serial, "
+                               "name text, "
+                               "site text )");
+const string ddl_pk_brokers("alter table brokers "
+                            "add constraint brokers_pk primary key(id)");
 
 bool DBConnSetup::create_table_brokers()
 {
@@ -347,6 +374,21 @@ bool DBConnSetup::create_table_banking()
     return success;
 }
 
+const string ddl_table_stock_price_history("create table stock_price_history ( "
+                                           "id serial not null, "
+                                           "ticker varchar(6) not null, "
+                                           "id_brokers integer not null, "
+                                           "happened timestamptz, "
+                                           "price numeric(12,5) )");
+const string ddl_pk_stock_price_history("alter table stock_price_history "
+                                        "add constraint stock_price_hist_pk primary key(id)");
+const string ddl_fk_stock_price_history("alter table stock_price_history "
+                                        "add constraint stock_price_has_history foreign key(ticker) "
+                                        "references stocks(ticker) on update cascade on delete restrict");
+const string ddl_fk_brk_stock_price_history("alter table stock_price_history "
+                                            "add constraint stock_price_have_broker foreign key(id_brokers) "
+                                            "references brokers(id) on update cascade on delete restrict");
+
 bool DBConnSetup::create_table_stock_price_history()
 {
     bool success = false;
@@ -363,6 +405,21 @@ bool DBConnSetup::create_table_stock_price_history()
     return success;
 }
 
+const string ddl_table_stock_dividend_history("create table stock_dividend_history ( "
+                                              "id serial not null, "
+                                              "ticker varchar(6) not null, "
+                                              "id_brokers integer not null, "
+                                              "happened timestamptz, "
+                                              "amt numeric(12,5) )");
+const string ddl_pk_stock_dividend_history("alter table stock_dividend_history "
+                                           "add constraint stock_div_hist_pk primary key(id)");
+const string ddl_fk_stock_dividend_history("alter table stock_dividend_history "
+                                           "add constraint stock_div_has_history foreign key(ticker) "
+                                           "references stocks(ticker) on update cascade on delete restrict");
+const string ddl_fk_brk_stock_dividend_history("alter table stock_dividend_history "
+                                               "add constraint stock_div_have_broker foreign key(id_brokers) "
+                                               "references brokers(id) on update cascade on delete restrict");
+
 bool DBConnSetup::create_table_stock_dividend_history()
 {
     bool success = false;
@@ -378,6 +435,21 @@ bool DBConnSetup::create_table_stock_dividend_history()
 
     return success;
 }
+
+const string ddl_table_stock_activity("create table stock_activity(id serial, "
+                                      "ticker varchar(6) not null, "
+                                      "id_brokers integer not null, "
+                                      "happened timestamptz default now(), "
+                                      "qty integer, "
+                                      "price numeric(12,5) ) ");
+const string ddl_pk_stock_activity("alter table stock_activity "
+                                   "add constraint stock_hist_pk primary key(id)");
+const string ddl_fk_stock_activity("alter table stock_activity "
+                                  "add constraint stock_has_history foreign key(ticker) "
+                                  "references stocks(ticker) on update cascade on delete restrict");
+const string ddl_fk_brk_stock_activity("alter table stock_activity "
+                                       "add constraint stocks_have_broker foreign key(id_brokers) "
+                                       "references brokers(id) on update cascade on delete restrict");
 
 bool DBConnSetup::create_table_stock_activity()
 {
@@ -396,6 +468,23 @@ bool DBConnSetup::create_table_stock_activity()
     return success;
 }
 
+const string ddl_table_calls("create table calls ( "
+                             "id serial not null, "
+                             "ticker varchar(6) not null, "
+                             "id_brokers integer not null, "
+                             "happened timestamptz, "
+                             "expiry timestamptz, "
+                             "qty integer, "
+                             "price numeric(12,5) )");
+const string ddl_pk_calls("alter table calls "
+                          "add constraint calls_pk primary key(id)");
+const string ddl_fk_calls("alter table calls "
+                          "add constraint calls_have_stock foreign key(ticker) "
+                          "references stocks(ticker) on update cascade on delete restrict");
+const string ddl_fk_brk_calls("alter table calls "
+                              "add constraint calls_have_broker foreign key(id_brokers) "
+                              "references brokers(id) on update cascade on delete restrict");
+
 bool DBConnSetup::create_table_calls()
 {
     bool success = false;
@@ -412,6 +501,23 @@ bool DBConnSetup::create_table_calls()
 
     return success;
 }
+
+const string ddl_table_calls_archive("create table calls_archive ( "
+                                     "id serial not null, "
+                                     "ticker varchar(6) not null, "
+                                     "id_brokers integer not null, "
+                                     "happened timestamptz, "
+                                     "expiry timestamptz, "
+                                     "qty integer, "
+                                     "price numeric(12,5) )");
+const string ddl_pk_calls_archive("alter table calls_archive "
+                                  "add constraint calls_archive_pk primary key(id)");
+const string ddl_fk_calls_archive("alter table calls_archive "
+                                  "add constraint calls_arch_have_stock foreign key(ticker) "
+                                  "references stocks(ticker) on update cascade on delete restrict");
+const string ddl_fk_brk_calls_archive("alter table calls_archive "
+                                      "add constraint calls_arch_have_broker foreign key(id_brokers) "
+                                      "references brokers(id) on update cascade on delete restrict");
 
 bool DBConnSetup::create_table_calls_archive()
 {
@@ -430,6 +536,23 @@ bool DBConnSetup::create_table_calls_archive()
     return success;
 }
 
+const string ddl_table_puts("create table puts ( "
+                            "id serial not null, "
+                            "ticker varchar(6) not null, "
+                            "id_brokers integer not null, "
+                            "happened timestamptz, "
+                            "expiry timestamptz, "
+                            "qty integer, "
+                            "price numeric(12,5) )");
+const string ddl_pk_puts("alter table puts "
+                         "add constraint puts_pk primary key(id)");
+const string ddl_fk_puts("alter table puts "
+                         "add constraint puts_have_stock foreign key(ticker) "
+                         "references stocks(ticker) on update cascade on delete restrict");
+const string ddl_fk_brk_puts("alter table puts "
+                             "add constraint puts_have_broker foreign key(id_brokers) "
+                             "references brokers(id) on update cascade on delete restrict");
+
 bool DBConnSetup::create_table_puts()
 {
     bool success = false;
@@ -447,6 +570,23 @@ bool DBConnSetup::create_table_puts()
     return success;
 }
 
+const string ddl_table_puts_archive("create table puts_archive ( "
+                                    "id serial not null, "
+                                    "ticker varchar(6) not null, "
+                                    "id_brokers integer not null, "
+                                    "happened timestamptz, "
+                                    "expiry timestamptz, "
+                                    "qty integer, "
+                                    "price numeric(12,5) )");
+const string ddl_pk_puts_archive("alter table puts_archive "
+                                 "add constraint puts_archive_pk primary key(id)");
+const string ddl_fk_puts_archive("alter table puts_archive "
+                                 "add constraint puts_arch_have_stock foreign key(ticker) "
+                                 "references stocks(ticker) on update cascade on delete restrict");
+const string ddl_fk_brk_puts_archive("alter table puts_archive "
+                                     "add constraint puts_arch_have_broker foreign key(id_brokers) "
+                                     "references brokers(id) on update cascade on delete restrict");
+
 bool DBConnSetup::create_table_puts_archive()
 {
     bool success = false;
@@ -463,6 +603,31 @@ bool DBConnSetup::create_table_puts_archive()
 
     return success;
 }
+
+const string default_stocks("insert into stocks(ticker, name, market) values "
+                            "('AAPL', 'Apple Inc', 'Nasdaq'),"
+                            "('GOOG', 'Alphabet Inc', 'Nasdaq'),"
+                            "('AMZN', 'Amazon.com Inc', 'Nasdaq'),"
+                            "('NVDA', 'NVIDIA Corporation', 'Nasdaq'),"
+                            "('F', 'Ford Motor Company', 'New York Stock Exchange'),"
+                            "('XOM', 'Exxon Mobil Corporation', 'New York Stock Exchange'),"
+                            "('CCJ', 'Cameco Corporation', 'New York Stock Exchange'),"
+                            "('TSLA', 'Tesla Inc', 'Nasdaq'),"
+                            "('BABA', 'Alibaba Group Holding Limited', 'New York Stock Exchange'),"
+                            "('DOW', 'Dow Inc', 'New York Stock Exchange'),"
+                            "('BHP', 'BHP Group Limited', 'New York Stock Exchange'),"
+                            "('RIO', 'Rio Tinto Group', 'New York Stock Exchange') "
+                            " on conflict do nothing");
+const string default_brokers("insert into brokers(name, site) values "
+                             "('Westpac Share Trading','https://sharetrading.westpac.com.au/login'),"
+                             "('IG','https://www.ig.com/au'),"
+                             "('Webull','https://www.webull.com'),"
+                             "('eToro','https://www.etoro.com/au/'),"
+                             "('Tiger Brokers','https://www.itiger.com/au/'),"
+                             "('Superhero','https://www.superhero.com.au/'),"
+                             "('Selfwealth','https://www.selfwealth.com.au/'),"
+                             "('CMC Invest','https://www.cmcinvest.com/en-gb'),"
+                             "('AVATrade','https://www.avatrade.com.au/')");
 
 bool DBConnSetup::create_default_data()
 {

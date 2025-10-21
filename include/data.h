@@ -305,50 +305,6 @@ protected:
 
 };
 
-const string ddl_get_dbvers{"select value from config where key = 'dbvers' " };
-
-const string qry_broker_insert{"insert into brokers(name, site) values ($1, $2)"};
-const string qry_broker_update{"update brokers set name=$1, site=$2 where id=$3"};
-const string qry_broker_select_id{"select id, name, site from brokers where id=$1"};
-const string qry_brokers_list_all{"select id, name, site from brokers order by name"};
-
-const string qry_stock_insert{"insert into stocks(ticker, name, market) values ($1, $2, $3)"};
-const string qry_stock_update{"update stocks set name=$1, market=$2, ticker=$3 where id=$4"};
-const string qry_stock_select_id{"select id, ticker, name, market from stocks where id=$1"};
-const string qry_stock_list_all{"select id, ticker, name, market from stocks order by ticker"};
-
-const string qry_call_insert{"insert into calls(ticker, id_brokers, happened, expiry, qty, price) values ($1, $2, $3, $4, $5, $6)"};
-const string qry_call_update{"update calls set "
-                             "ticker=$1, "
-                             "id_brokers=$2, "
-                             "happened=$3, "
-                             "expiry=$4, "
-                             "qty=$5, "
-                             "price=$6 "
-                             "where id=$7"};
-const string qry_call_select_id{"select id, ticker, id_brokers, "
-                                "happened, expiry, qty, price from calls where id=$1"};
-const string qry_call_list_all{"select id, ticker, id_brokers, "
-                               "happened, expiry, qty, price from calls order by expiry"};
-const string qry_call_list_broker{"select id, ticker, id_brokers, "
-                                  "happened, expiry, qty, price from calls where id_brokers=$1 order by expiry"};
-
-const string qry_put_insert{"insert into puts(ticker, id_brokers, happened, expiry, qty, price) values ($1, $2, $3, $4, $5, $6)"};
-const string qry_put_update{"update puts set "
-                            "ticker=$1, "
-                            "id_brokers=$2, "
-                            "happened=$3, "
-                            "expiry=$4, "
-                            "qty=$5, "
-                            "price=$6 "
-                            "where id=$7"};
-const string qry_put_select_id{"select id, ticker, id_brokers, "
-                               "happened, expiry, qty, price from puts where id=$1"};
-const string qry_put_list_all{"select id, ticker, id_brokers, "
-                              "happened, expiry, qty, price from puts order by expiry"};
-const string qry_put_list_broker{"select id, ticker, id_brokers, "
-                                 "happened, expiry, qty, price from puts where id_brokers=$1 order by expiry"};
-
 
 
 }

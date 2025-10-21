@@ -336,10 +336,14 @@ void DBConn::commit()
     }
 }
 
+const string ddl_get_dbvers{"select value from config where key = 'dbvers' " };
+
 int DBConn::get_db_version()
 {
     return query(ddl_get_dbvers).at(0,0).as<int>();
 }
+
+const string qry_stock_insert{"insert into stocks(ticker, name, market) values ($1, $2, $3)"};
 
 bool DBConn::insert_stock(Stock s)
 {
@@ -354,6 +358,8 @@ bool DBConn::insert_stock(Stock s)
     return true;
 }
 
+const string qry_stock_update{"update stocks set name=$1, market=$2, ticker=$3 where id=$4"};
+
 bool DBConn::update_stock(Stock s)
 {
     try {
@@ -366,6 +372,8 @@ bool DBConn::update_stock(Stock s)
     }
     return true;
 }
+
+const string qry_stock_list_all{"select id, ticker, name, market from stocks order by ticker"};
 
 vector<Stock> DBConn::get_stock_list()
 {
@@ -403,6 +411,8 @@ vector<Stock> DBConn::get_stock_list()
     return  stock_list;
 }
 
+const string qry_stock_select_id{"select id, ticker, name, market from stocks where id=$1"};
+
 Stock DBConn::get_stock(int id)
 {
     try {
@@ -436,6 +446,8 @@ Stock DBConn::get_stock(int id)
     return  Stock();
 }
 
+const string qry_broker_insert{"insert into brokers(name, site) values ($1, $2)"};
+
 bool DBConn::insert_broker(Broker b)
 {
     try {
@@ -448,6 +460,8 @@ bool DBConn::insert_broker(Broker b)
     }
     return true;
 }
+
+const string qry_broker_update{"update brokers set name=$1, site=$2 where id=$3"};
 
 bool DBConn::update_broker(Broker b)
 {
@@ -465,6 +479,8 @@ bool DBConn::update_broker(Broker b)
     }
     return true;
 }
+
+const string qry_brokers_list_all{"select id, name, site from brokers order by name"};
 
 vector<Broker> DBConn::get_broker_list()
 {
@@ -497,6 +513,8 @@ vector<Broker> DBConn::get_broker_list()
     }
     return  broker_list;
 }
+
+const string qry_broker_select_id{"select id, name, site from brokers where id=$1"};
 
 Broker DBConn::get_broker(int id)
 {
@@ -625,14 +643,18 @@ double DBConn::get_broker_balance(Broker b)
 {
     try {
         pqxx::result res = query(qry_broker_balance, pqxx::params{b.id()});
-        commit();
+        if(!res[0][0].is_null()) {
+            return res[0][0].as<double>();
+        }
     }catch(pqxx::failure& e) {
-        return false;
+        return 0.0;
     }catch(const std::exception& e) {
-        return false;
+        return 0.0;
     }
-    return true;
+    return 0.0;
 }
+
+const string qry_call_insert{"insert into calls(ticker, id_brokers, happened, expiry, qty, price) values ($1, $2, $3, $4, $5, $6)"};
 
 bool DBConn::insert_call(Call c)
 {
@@ -651,6 +673,15 @@ bool DBConn::insert_call(Call c)
     }
     return true;
 }
+
+const string qry_call_update{"update calls set "
+                             "ticker=$1, "
+                             "id_brokers=$2, "
+                             "happened=$3, "
+                             "expiry=$4, "
+                             "qty=$5, "
+                             "price=$6 "
+                             "where id=$7"};
 
 bool DBConn::update_call(Call c)
 {
@@ -674,6 +705,9 @@ bool DBConn::update_call(Call c)
     }
     return true;
 }
+
+const string qry_call_list_all{"select id, ticker, id_brokers, "
+                               "happened, expiry, qty, price from calls order by expiry"};
 
 vector<Call> DBConn::get_call_list()
 {
@@ -723,6 +757,12 @@ vector<Call> DBConn::get_call_list()
     return  call_list;
 }
 
+const string qry_call_list_broker{"select id, ticker, id_brokers, "
+                                  "happened, expiry, qty, price from calls where id_brokers=$1 order by expiry"};
+
+const string qry_call_select_id{"select id, ticker, id_brokers, "
+                                "happened, expiry, qty, price from calls where id=$1"};
+
 Call DBConn::get_call(int id)
 {
     try {
@@ -768,6 +808,8 @@ Call DBConn::get_call(int id)
     return  Call();
 }
 
+const string qry_put_insert{"insert into puts(ticker, id_brokers, happened, expiry, qty, price) values ($1, $2, $3, $4, $5, $6)"};
+
 bool DBConn::insert_put(Put p)
 {
     try {
@@ -785,6 +827,15 @@ bool DBConn::insert_put(Put p)
     }
     return true;
 }
+
+const string qry_put_update{"update puts set "
+                            "ticker=$1, "
+                            "id_brokers=$2, "
+                            "happened=$3, "
+                            "expiry=$4, "
+                            "qty=$5, "
+                            "price=$6 "
+                            "where id=$7"};
 
 bool DBConn::update_put(Put p)
 {
@@ -808,6 +859,9 @@ bool DBConn::update_put(Put p)
     }
     return true;
 }
+
+const string qry_put_list_all{"select id, ticker, id_brokers, "
+                              "happened, expiry, qty, price from puts order by expiry"};
 
 vector<Put> DBConn::get_put_list()
 {
@@ -856,6 +910,12 @@ vector<Put> DBConn::get_put_list()
     }
     return  put_list;
 }
+
+const string qry_put_list_broker{"select id, ticker, id_brokers, "
+                                 "happened, expiry, qty, price from puts where id_brokers=$1 order by expiry"};
+
+const string qry_put_select_id{"select id, ticker, id_brokers, "
+                               "happened, expiry, qty, price from puts where id=$1"};
 
 Put DBConn::get_put(int id)
 {
