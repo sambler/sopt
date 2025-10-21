@@ -179,7 +179,7 @@ void DetailPut::SetPut(int id)
     m_id_label->Show();
 #endif // DEBUGGING
     m_ticker->SetSelection(m_ticker->FindString(cache::CacheStocks.display(p.ticker())));
-    m_broker->SetSelection(m_broker->FindString(p.broker_name()));
+    m_broker->SetSelection(m_broker->FindString(cache::CacheBrokers.name(p.broker_id())));
 
     wxDateTime d;
     wxString::const_iterator end;
@@ -225,7 +225,6 @@ bool DetailPut::InsertPut()
     data::Put p(m_put_id,
                 data::Stock::ticker_from_display(m_ticker->GetValue().ToStdString()),
                 cache::CacheBrokers.id(m_broker->GetValue().ToStdString()),
-                "",
                 happ_str,
                 exp_str,
                 stoi(m_qty->GetValue().ToStdString()),

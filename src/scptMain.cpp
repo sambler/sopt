@@ -536,7 +536,7 @@ void scptFrame::RefreshCalls()
         wxVector<wxVariant> row;
         row.push_back(wxVariant(to_string(c.id())));
         row.push_back(wxVariant(c.ticker()));
-        row.push_back(wxVariant(c.broker_name()));
+        row.push_back(wxVariant(cache::CacheBrokers.name(c.broker_id())));
         row.push_back(wxVariant(c.happened().substr(0,11)));
         row.push_back(wxVariant(c.expire().substr(0,11)));
         row.push_back(wxVariant(to_string(c.qty())));
@@ -582,7 +582,7 @@ void scptFrame::RefreshPuts()
         wxVector<wxVariant> row;
         row.push_back(wxVariant(to_string(p.id())));
         row.push_back(wxVariant(p.ticker()));
-        row.push_back(wxVariant(p.broker_name()));
+        row.push_back(wxVariant(cache::CacheBrokers.name(p.broker_id())));
         row.push_back(wxVariant(p.happened().substr(0,11)));
         row.push_back(wxVariant(p.expire().substr(0,11)));
         row.push_back(wxVariant(to_string(p.qty())));
