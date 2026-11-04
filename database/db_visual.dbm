@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+CAUTION: Do not modify this file unless you know what you are doing.
+ Unexpected results may occur if the code is changed deliberately.
+-->
+<dbmodel pgmodeler-ver="1.1.6" use-changelog="false" max-obj-count="14"
+	 last-position="0,0" last-zoom="1"
+	 default-owner="postgres"
+	 layers="Default layer"
+	 active-layers="0"
+	 layer-name-colors="#000000"
+	 layer-rect-colors="#b4b4b4"
+	 show-layer-names="false" show-layer-rects="false">
+<role name="scpt"
+ login="true">
+</role>
+
+<database name="scpt_data" is-template="false" allow-conns="true">
+</database>
+
+<schema name="public" layers="0" fill-color="#e1e1e1" name-color="#000000" sql-disabled="true">
+</schema>
+
+<table name="stock_activity" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<position x="452" y="218"/>
+	<column name="id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="happened">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="qty">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="price">
+		<type name="numeric" length="12" precision="5"/>
+	</column>
+	<constraint name="stock_activity_pk" type="pk-constr" table="public.stock_activity">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_brokers" index="2"/>
+		<object name="ticker" index="1"/>
+	</customidxs>
+	<customidxs object-type="constraint">
+		<object name="brokers_fk" index="2"/>
+		<object name="stocks_fk" index="1"/>
+	</customidxs></table>
+
+<table name="stock_price_history" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<position x="443" y="41"/>
+	<column name="id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="happened">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="price">
+		<type name="numeric" length="12" precision="5"/>
+	</column>
+	<constraint name="stock_price_history_pk" type="pk-constr" table="public.stock_price_history">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="ticker" index="1"/>
+	</customidxs>
+	<customidxs object-type="constraint">
+		<object name="stocks_fk" index="1"/>
+	</customidxs></table>
+
+<table name="stock_dividend_history" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<position x="721" y="44"/>
+	<column name="id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="happened">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="amt">
+		<type name="numeric" length="12" precision="5"/>
+	</column>
+	<constraint name="stock_dividend_history_pk" type="pk-constr" table="public.stock_dividend_history">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="ticker" index="1"/>
+	</customidxs>
+	<customidxs object-type="constraint">
+		<object name="stocks_fk" index="1"/>
+	</customidxs></table>
+
+<table name="calls" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<position x="231" y="453"/>
+	<column name="id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="happened">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="expiry">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="qty">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="price">
+		<type name="numeric" length="12" precision="5"/>
+	</column>
+	<constraint name="calls_pk" type="pk-constr" table="public.calls">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_brokers" index="2"/>
+		<object name="ticker" index="1"/>
+	</customidxs>
+	<customidxs object-type="constraint">
+		<object name="brokers_fk" index="2"/>
+		<object name="stocks_fk" index="1"/>
+	</customidxs></table>
+
+<table name="puts" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<position x="228" y="682"/>
+	<column name="id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="happened">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="expiry">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="qty">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="price">
+		<type name="numeric" length="12" precision="5"/>
+	</column>
+	<constraint name="puts_pk" type="pk-constr" table="public.puts">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_brokers" index="2"/>
+		<object name="ticker" index="1"/>
+	</customidxs>
+	<customidxs object-type="constraint">
+		<object name="brokers_fk" index="2"/>
+		<object name="stocks_fk" index="1"/>
+	</customidxs></table>
+
+<table name="calls_archive" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<position x="510" y="451"/>
+	<column name="id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="happened">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="expiry">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="qty">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="price">
+		<type name="numeric" length="12" precision="5"/>
+	</column>
+	<constraint name="calls_archive_pk" type="pk-constr" table="public.calls_archive">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_brokers" index="2"/>
+		<object name="ticker" index="1"/>
+	</customidxs>
+	<customidxs object-type="constraint">
+		<object name="brokers_fk" index="2"/>
+		<object name="stocks_fk" index="1"/>
+	</customidxs></table>
+
+<table name="puts_archive" layers="0" collapse-mode="2" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<position x="510" y="690"/>
+	<column name="id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="happened">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="expiry">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="qty">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="price">
+		<type name="numeric" length="12" precision="5"/>
+	</column>
+	<constraint name="puts_archive_pk" type="pk-constr" table="public.puts_archive">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+
+	<customidxs object-type="column">
+		<object name="id_brokers" index="2"/>
+		<object name="ticker" index="1"/>
+	</customidxs>
+	<customidxs object-type="constraint">
+		<object name="brokers_fk" index="2"/>
+		<object name="stocks_fk" index="1"/>
+	</customidxs></table>
+
+<usertype name="market" configuration="enumeration">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<enumeration label="Nasdaq (US)"/>
+	<enumeration label="New York Stock Exchange"/>
+	<enumeration label="London Stock Exchange"/>
+	<enumeration label="Australian Securities Exchange"/>
+	<enumeration label="Shanghai Stock Exchange"/>
+	<enumeration label="Tokyo Stock Exchange"/>
+	<enumeration label="Euronext"/>
+	<enumeration label="Hong Kong Stock Exchange"/>
+	<enumeration label="Bombay Stock Exchange"/>
+	<enumeration label="National Stock Exchange"/>
+	<enumeration label="Shenzhen Stock Exchange"/>
+	<enumeration label="Toronto Stock Exchange"/>
+	<enumeration label="Saudi Exchange"/>
+	<enumeration label="Taiwan Stock Exchange"/>
+	<enumeration label="German Stock Exchange"/>
+	<enumeration label="Tehran Stock Exchange"/>
+	<enumeration label="SIX Swiss Exchange"/>
+	<enumeration label="Korea Exchange"/>
+</usertype>
+
+<table name="stocks" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<position x="129" y="121"/>
+	<column name="ticker" not-null="true">
+		<type name="varchar" length="6"/>
+	</column>
+	<column name="name">
+		<type name="text" length="0"/>
+	</column>
+	<column name="market">
+		<type name="public.market" length="0"/>
+	</column>
+	<constraint name="stocks_pk" type="pk-constr" table="public.stocks">
+		<columns names="ticker" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<relationship name="stocks_has_many_stock_price_history" type="rel1n" layers="0"
+	 src-col-pattern="{sc}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#cb2122"
+	 src-table="public.stocks"
+	 dst-table="public.stock_price_history"
+	 src-required="true" dst-required="false"
+	upd-action="CASCADE"
+	del-action="RESTRICT"/>
+
+<relationship name="stocks_has_many_stock_dividend_history" type="rel1n" layers="0"
+	 src-col-pattern="{sc}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#54f2d3"
+	 src-table="public.stocks"
+	 dst-table="public.stock_dividend_history"
+	 src-required="true" dst-required="false"
+	upd-action="CASCADE"
+	del-action="RESTRICT"/>
+
+<relationship name="stocks_has_many_stock_activity" type="rel1n" layers="0"
+	 src-col-pattern="{sc}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#f04408"
+	 src-table="public.stocks"
+	 dst-table="public.stock_activity"
+	 src-required="true" dst-required="false"
+	upd-action="CASCADE"
+	del-action="RESTRICT"/>
+
+<relationship name="stocks_has_many_calls" type="rel1n" layers="0"
+	 src-col-pattern="{sc}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#526a77"
+	 src-table="public.stocks"
+	 dst-table="public.calls"
+	 src-required="true" dst-required="false"
+	upd-action="CASCADE"
+	del-action="RESTRICT"/>
+
+<relationship name="stocks_has_many_puts" type="rel1n" layers="0"
+	 src-col-pattern="{sc}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#de8113"
+	 src-table="public.stocks"
+	 dst-table="public.puts"
+	 src-required="true" dst-required="false"
+	upd-action="CASCADE"
+	del-action="RESTRICT"/>
+
+<relationship name="stocks_has_many_calls_archive" type="rel1n" layers="0"
+	 src-col-pattern="{sc}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#91cf57"
+	 src-table="public.stocks"
+	 dst-table="public.calls_archive"
+	 src-required="true" dst-required="false"
+	upd-action="CASCADE"
+	del-action="RESTRICT"/>
+
+<relationship name="stocks_has_many_puts_archive" type="rel1n" layers="0"
+	 src-col-pattern="{sc}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#98901d"
+	 src-table="public.stocks"
+	 dst-table="public.puts_archive"
+	 src-required="true" dst-required="false"
+	upd-action="CASCADE"
+	del-action="RESTRICT"/>
+
+<table name="brokers" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<tablespace name="pg_default"/>
+	<position x="879" y="263"/>
+	<column name="id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="name">
+		<type name="text" length="0"/>
+	</column>
+	<column name="site">
+		<type name="text" length="0"/>
+	</column>
+	<constraint name="brokers_pk" type="pk-constr" table="public.brokers">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<relationship name="brokers_has_many_calls" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#0888fe"
+	 src-table="public.brokers"
+	 dst-table="public.calls"
+	 src-required="true" dst-required="false"/>
+
+<relationship name="brokers_has_many_calls_archive" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#480993"
+	 src-table="public.brokers"
+	 dst-table="public.calls_archive"
+	 src-required="true" dst-required="false"/>
+
+<relationship name="brokers_has_many_puts" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#731b64"
+	 src-table="public.brokers"
+	 dst-table="public.puts"
+	 src-required="true" dst-required="false"/>
+
+<relationship name="brokers_has_many_puts_archive" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#e5c96b"
+	 src-table="public.brokers"
+	 dst-table="public.puts_archive"
+	 src-required="true" dst-required="false"/>
+
+<relationship name="brokers_has_many_stock_activity" type="rel1n" layers="0"
+	 src-col-pattern="{sc}_{st}"
+	 pk-pattern="{dt}_pk" uq-pattern="{dt}_uq"
+	 src-fk-pattern="{st}_fk"
+	 custom-color="#29c6f1"
+	 src-table="public.brokers"
+	 dst-table="public.stock_activity"
+	 src-required="true" dst-required="false"/>
+
+<table name="banking" layers="0" collapse-mode="2" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="scpt"/>
+	<position x="1168" y="231"/>
+	<column name="id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="id_brokers">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="happened" default-value="now()">
+		<type name="timestamptz" length="0"/>
+	</column>
+	<column name="credit">
+		<type name="numeric" length="16" precision="4"/>
+	</column>
+	<column name="debit">
+		<type name="numeric" length="16" precision="4"/>
+	</column>
+	<column name="description">
+		<type name="text" length="0"/>
+	</column>
+	<constraint name="banking_pk" type="pk-constr" table="public.banking">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<constraint name="banking_has_broker" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="RESTRICT" ref-table="public.brokers" table="public.banking">
+	<columns names="id_brokers" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<relationship name="rel_banking_brokers" type="relfk" layers="0"
+	 src-table="public.banking"
+	 dst-table="public.brokers" reference-fk="banking_has_broker"
+	 src-required="false" dst-required="false"/>
+
+</dbmodel>
