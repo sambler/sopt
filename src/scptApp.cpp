@@ -65,6 +65,8 @@ bool scptApp::OnInit()
 
     srand(time(0));
 
+    // TODO archive calls/puts
+
     scptFrame* win = new scptFrame(prefs::app_name);
     win->Show(true);
 

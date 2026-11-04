@@ -42,11 +42,12 @@
 
 #include <iostream>
 
-extern const std::string but_update_label;
+#include <wx/bitmap.h>
+#include <wx/icon.h>
 
-// define to make const, this allows c++ to build without warnings
-#define char const char
-#include "icons/aaaap_icon.xpm"
-#undef char
+wxBitmap app_icon_bitmap(int width, int height);
+wxIcon app_icon();
+
+extern const std::string but_update_label;
 
 #endif // SCPT_COMMON_H

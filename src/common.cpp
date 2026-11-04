@@ -32,9 +32,34 @@
  *
  */
 
-// some common functions to be used in different ares
+// some common functions to be used in different areas
 
 #include "common.h"
+#include "app_icon_svg_data.h"
+
+#include <wx/bmpbndl.h>
 
 const std::string but_update_label{"Update"};
+
+wxBitmap app_icon_bitmap(int width, int height)
+{
+    wxBitmapBundle icon_bundle = wxBitmapBundle::FromSVG(scpt_app_icon_svg, scpt_app_icon_svg_len, wxSize(width, height));
+    if(!icon_bundle.IsOk()) {
+        return wxBitmap();
+    }
+
+    return icon_bundle.GetBitmap(wxSize(width, height));
+}
+
+wxIcon app_icon()
+{
+    wxBitmap iconbm = app_icon_bitmap(64, 64);
+    if(!iconbm.IsOk()) {
+        return wxIcon();
+    }
+
+    wxIcon icon;
+    icon.CopyFromBitmap(iconbm);
+    return icon;
+}
 

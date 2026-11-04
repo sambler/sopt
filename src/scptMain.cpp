@@ -291,31 +291,8 @@ scptFrame::scptFrame(wxWindow* parent,wxWindowID id, const wxPoint& pos,const wx
     Connect(idMenuAbout,wxEVT_COMMAND_MENU_SELECTED,(wxObjectEventFunction)&scptFrame::OnAbout);
     //*)
 
-    SetIcon(wxIcon(aaaap_icon));
-
-    // setup data views
-    m_brokers_list->AppendTextColumn("Name");
-    m_brokers_list->AppendTextColumn("Site");
-    m_brokers_list->Bind(wxEVT_DATAVIEW_ITEM_ACTIVATED, &scptFrame::On_brokers_activate, this);
-
-    m_stock_list->AppendTextColumn("Ticker");
-    m_stock_list->AppendTextColumn("Name");
-    m_stock_list->AppendTextColumn("Market");
-    m_calls_list->AppendTextColumn("ID", wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_DEFAULT, wxALIGN_LEFT, wxDATAVIEW_COL_HIDDEN);
-    m_calls_list->AppendTextColumn("Ticker");
-    m_calls_list->AppendTextColumn("Broker");
-    m_calls_list->AppendTextColumn("Happened");
-    m_calls_list->AppendTextColumn("Expire");
-    m_calls_list->AppendTextColumn("Qty");
-    m_calls_list->AppendTextColumn("Price");
-
-    m_puts_list->AppendTextColumn("ID", wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_DEFAULT, wxALIGN_LEFT, wxDATAVIEW_COL_HIDDEN);
-    m_puts_list->AppendTextColumn("Ticker");
-    m_puts_list->AppendTextColumn("Broker");
-    m_puts_list->AppendTextColumn("Happened");
-    m_puts_list->AppendTextColumn("Expire");
-    m_puts_list->AppendTextColumn("Qty");
-    m_puts_list->AppendTextColumn("Price");
+    SetupDataviews();
+    SetIcon(app_icon());
 
     prefs::ReadSettings();
     // fill caches - can't be done during app init
@@ -337,6 +314,41 @@ scptFrame::~scptFrame()
 void scptFrame::OnQuit(wxCommandEvent& event)
 {
     Close();
+}
+
+void scptFrame::SetupDataviews()
+{
+    m_brokers_list->AppendTextColumn("Name");
+    m_brokers_list->AppendTextColumn("Site");
+//    m_brokers_list->Bind(wxEVT_DATAVIEW_SELECTION_CHANGED, &scptFrame::On_brokers_select_changed, this);
+//    m_brokers_list->Bind(wxEVT_DATAVIEW_ITEM_ACTIVATED, &scptFrame::On_brokers_edit, this);
+    m_brokers_list->Bind(wxEVT_DATAVIEW_ITEM_ACTIVATED, &scptFrame::On_brokers_activate, this);
+
+    m_stock_list->AppendTextColumn("Ticker");
+    m_stock_list->AppendTextColumn("Name");
+    m_stock_list->AppendTextColumn("Market");
+//    m_stock_list->Bind(wxEVT_DATAVIEW_SELECTION_CHANGED, &scptFrame::On_stock_select_changed, this);
+//    m_stock_list->Bind(wxEVT_DATAVIEW_ITEM_ACTIVATED, &scptFrame::On_stock_edit, this);
+
+    m_calls_list->AppendTextColumn("ID", wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_DEFAULT, wxALIGN_LEFT, wxDATAVIEW_COL_HIDDEN);
+    m_calls_list->AppendTextColumn("Ticker");
+    m_calls_list->AppendTextColumn("Broker");
+    m_calls_list->AppendTextColumn("Happened");
+    m_calls_list->AppendTextColumn("Expire");
+    m_calls_list->AppendTextColumn("Qty");
+    m_calls_list->AppendTextColumn("Price");
+//    m_calls_list->Bind(wxEVT_DATAVIEW_SELECTION_CHANGED, &scptFrame::On_calls_select_change, this);
+//    m_calls_list->Bind(wxEVT_DATAVIEW_ITEM_ACTIVATED, &scptFrame::On_calls_edit, this);
+
+    m_puts_list->AppendTextColumn("ID", wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_DEFAULT, wxALIGN_LEFT, wxDATAVIEW_COL_HIDDEN);
+    m_puts_list->AppendTextColumn("Ticker");
+    m_puts_list->AppendTextColumn("Broker");
+    m_puts_list->AppendTextColumn("Happened");
+    m_puts_list->AppendTextColumn("Expire");
+    m_puts_list->AppendTextColumn("Qty");
+    m_puts_list->AppendTextColumn("Price");
+//    m_puts_list->Bind(wxEVT_DATAVIEW_SELECTION_CHANGED, &scptFrame::On_puts_select_change, this);
+//    m_puts_list->Bind(wxEVT_DATAVIEW_ITEM_ACTIVATED, &scptFrame::On_puts_edit, this);
 }
 
 void scptFrame::ClearStatus(wxTimerEvent& event)
@@ -415,6 +427,18 @@ void scptFrame::On_menu_brokers_editSelected(wxCommandEvent& event)
     EditBroker();
 }
 
+//void scptFrame::On_brokers_select_changed(wxDataViewEvent& event)
+//{
+//    int sel_row{m_brokers_list->ItemToRow(event.GetItem())};
+//    string broker_name{m_brokers_list->GetTextValue(sel_row, BRK_COL_NAME)};
+//    cout << "Selected: " << broker_name << endl;
+//}
+
+//void scptFrame::On_brokers_edit(wxDataViewEvent& event)
+//{
+//    EditBroker();
+//}
+
 void scptFrame::On_brokers_activate(wxDataViewEvent& event)
 {
     int sel_row{m_brokers_list->ItemToRow(event.GetItem())};
@@ -457,6 +481,19 @@ void scptFrame::RefreshBrokers()
         m_brokers_list->AppendItem(row);
     }
 }
+
+//void scptFrame::On_stock_select_changed(wxDataViewEvent& event)
+//{
+//    int sel_row{m_stock_list->ItemToRow(event.GetItem())};
+//    string stock_ticker{m_stock_list->GetTextValue(sel_row, STK_COL_TICKER)};
+//    string stock_name{m_stock_list->GetTextValue(sel_row, STK_COL_NAME)};
+////    cout << "Selected: " << stock_ticker << ": " << stock_name << endl;
+//}
+
+//void scptFrame::On_stock_edit(wxDataViewEvent& event)
+//{
+//    EditStock();
+//}
 
 void scptFrame::On_menu_stocks_showSelected(wxCommandEvent& event)
 {
@@ -515,6 +552,11 @@ void scptFrame::On_menu_calls_editSelected(wxCommandEvent& event)
     EditCall();
 }
 
+//void scptFrame::On_calls_edit(wxDataViewEvent& event)
+//{
+//    EditCall();
+//}
+
 void scptFrame::EditCall()
 {
     if(!m_calls_list->HasSelection()) return;
@@ -524,6 +566,14 @@ void scptFrame::EditCall()
     dc->SetCall(c_id);
     dc->Show();
 }
+
+//void scptFrame::On_calls_select_change(wxDataViewEvent& event)
+//{
+//    int sel_row{m_calls_list->ItemToRow(event.GetItem())};
+//    string call_ticker{m_calls_list->GetTextValue(sel_row, CAL_COL_TICKER)};
+//    string call_expire{m_calls_list->GetTextValue(sel_row, CAL_COL_EXPIRE)};
+////    cout << "Call selected: " << call_ticker << ": " << call_expire << endl;
+//}
 
 void scptFrame::RefreshCalls()
 {
@@ -545,6 +595,14 @@ void scptFrame::RefreshCalls()
     }
 }
 
+//void scptFrame::On_puts_select_change(wxDataViewEvent& event)
+//{
+//    int sel_row{m_puts_list->ItemToRow(event.GetItem())};
+//    string put_ticker{m_puts_list->GetTextValue(sel_row, PUT_COL_TICKER)};
+//    string put_expire{m_puts_list->GetTextValue(sel_row, PUT_COL_EXPIRE)};
+////    cout << "Put selected: " << put_ticker << ": " << put_expire << endl;
+//}
+
 void scptFrame::On_menu_puts_showSelected(wxCommandEvent& event)
 {
     m_tabs->SetSelection(TAB_PUTS);
@@ -560,6 +618,11 @@ void scptFrame::On_menu_puts_editSelected(wxCommandEvent& event)
 {
     EditPut();
 }
+
+//void scptFrame::On_puts_edit(wxDataViewEvent& event)
+//{
+//    EditPut();
+//}
 
 void scptFrame::EditPut()
 {

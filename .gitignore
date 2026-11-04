@@ -1,13 +1,8 @@
 
-# ignore generated binaries
-bin/*
-obj/*
+# ignore temp notes
+notes
 
-# ignore ide temp files
-scpt.depend
-scpt.layout
+.codex-session
 
-# temp changes log
-changes.tmp
-
-
+# cmake build directories
+build/

@@ -33,7 +33,6 @@
  */
 
 #include "AboutBox.h"
-#include "version.h"
 
 #include "common.h" // for app icon
 
@@ -56,7 +55,6 @@ BEGIN_EVENT_TABLE(AboutBox,wxDialog)
 END_EVENT_TABLE()
 
 using namespace std;
-using namespace AutoVersion;
 
 AboutBox::AboutBox(wxWindow* parent)
 {
@@ -89,10 +87,9 @@ AboutBox::AboutBox(wxWindow* parent)
 	BoxSizer1->SetSizeHints(this);
 	//*)
 
-    m_vers->SetLabelText(_("v" + to_string(MAJOR) + "." + to_string(MINOR)));
+    m_vers->SetLabelText(wxString::Format("v%s", SCPT_VERSION_STR));
 
-    wxImage ib = wxImage(aaaap_icon);
-    m_icon->SetBitmap(ib.Rescale(64,64));
+    m_icon->SetBitmap(app_icon_bitmap(64, 64));
 }
 
 AboutBox::~AboutBox()

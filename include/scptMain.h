@@ -105,6 +105,8 @@ class scptFrame: public wxFrame
         string m_active_broker;
         string m_active_stock;
 
+        void SetupDataviews();
+
         void ActivateBroker(string brokname);
         void RefreshBrokers();
 //        void On_brokers_select_changed(wxDataViewEvent& event);

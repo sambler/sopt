@@ -36,7 +36,6 @@
 #include "data.h"
 #include "data_setup.h"
 #include "common.h"
-#include "version.h"
 
 #include "cli_utils/cli_utils.h"
 
@@ -142,6 +141,18 @@ void clearout_database()
 #endif // DEBUGGING
 }
 
+void test_data()
+{
+    cache::CacheBrokers.Refresh();
+    cache::CacheStocks.Refresh();
+
+    data::DBConn db;
+
+    for(data::Call c : db.get_call_list()) {
+        cout << c.id() << ", " << c.ticker() << ", " << cache::CacheBrokers.name(c.broker_id()) << ", " << c.happened() << ", " << c.expire() << endl;
+    }
+}
+
 int main(int argc, char **argv)
 {
     // prevent abort on pgsql connection breaks
@@ -173,7 +184,7 @@ int main(int argc, char **argv)
             // everything is ok; proceed
             if (parser.Found("v"))
             {
-                wxPrintf(_("%s v%s.%s\n"), argv[0], to_string(AutoVersion::MAJOR), to_string(AutoVersion::MINOR));
+                wxPrintf(_("%s v%s\n"), argv[0], SCPT_VERSION_STR);
             }
             if (parser.Found("s"))
             {
@@ -190,6 +201,7 @@ int main(int argc, char **argv)
             }
             if(parser.Found("t")) {
                 // some test code here
+                test_data();
             }
 #endif // DEBUGGING
 
